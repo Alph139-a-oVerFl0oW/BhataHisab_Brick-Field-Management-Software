@@ -1,0 +1,81 @@
+<?php
+
+return [
+    'setup_code' => env('SETUP_CODE'),
+    'session_days' => 30,
+
+    // SMS through sms.net.bd. Without a key, reminders can still be sent from a phone.
+    'sms_url' => env('SMS_URL', 'https://api.sms.net.bd/sendsms'),
+    'sms_key' => env('SMS_API_KEY'),
+    'sms_template' => 'প্রিয় {name}, {company}-এ আপনার বাকি {due} টাকা। অনুগ্রহ করে পরিশোধ করুন। ধন্যবাদ।',
+
+    // Protects the address that updates the database after a deploy
+    'deploy_key' => env('DEPLOY_KEY'),
+
+    'roles' => ['ceo', 'manager', 'accountant', 'employee'],
+
+    // name, unit, purchase category
+    'materials' => [
+        ['Coal', 'ton', 'coal'], ['Mud', 'trip', 'mud'], ['Sand', 'trip', 'sand'],
+        ['Firewood', 'mon', 'firewood'], ['Diesel', 'ltr', 'fuel'], ['Polythene', 'roll', 'polythene'],
+    ],
+
+    'party_types' => [
+        'majee' => 'Majee', 'load' => 'Load sardar', 'unload' => 'Unload sardar', 'fire' => 'Fire mistree', 'mud' => 'Mud supplier',
+        'supplier' => 'Coal & goods supplier', 'land' => 'Land owner', 'staff' => 'Staff', 'labour' => 'Labour & mistree', 'customer' => 'Customer',
+        'owner' => 'Owner / partner', 'lender' => 'Lender', 'other' => 'Other',
+    ],
+    'pay_types' => ['advance', 'khoraki', 'bill', 'salary'],
+    'stages' => [
+        'made' => 'Raw bricks made', 'raw_damaged' => 'Raw bricks ruined (rain etc.)', 'loaded' => 'Loaded into kiln',
+        'burned' => 'Burning complete', 'unloaded' => 'Unloaded from kiln', 'ready_damaged' => 'Finished bricks broken',
+    ],
+    'brick_types' => ['No. 1', 'No. 2', 'No. 3', 'Picket', 'Adla'],
+
+    // Money that moves in and out but is not a cost
+    'non_cost' => ['loan_out', 'loan_given'],
+
+    // id, name, kind, usual type of person
+    'categories' => [
+        ['owner', 'Owner money', 'in', 'owner'],
+        ['sale', 'Brick sale', 'in', 'customer'],
+        ['other_sale', 'Scrap & other sale', 'in', null],
+        ['tractor_income', 'Tractor rent received', 'in', null],
+        ['loan_in', 'Loan taken', 'in', 'lender'],
+        ['loan_back', 'Loan given, returned', 'in', 'lender'],
+        ['other_in', 'Other receipt', 'in', null],
+        ['adjust_in', 'Cash difference (extra)', 'in', null],
+        ['majee', 'Majee & mill', 'out', 'majee'],
+        ['load', 'Loading', 'out', 'load'],
+        ['unload', 'Unloading', 'out', 'unload'],
+        ['fire', 'Fire mistree', 'out', 'fire'],
+        ['mud', 'Mud', 'out', 'mud'],
+        ['coal', 'Coal', 'out', 'supplier'],
+        ['firewood', 'Firewood (lakree)', 'out', 'supplier'],
+        ['labour', 'Daily labour', 'out', 'labour'],
+        ['mistree', 'Mistree & trades', 'out', 'labour'],
+        ['salary', 'Staff salary', 'out', 'staff'],
+        ['land', 'Land rent (khazna)', 'out', 'land'],
+        ['veku', 'Veku (excavator)', 'out', 'supplier'],
+        ['tractor', 'Tractor', 'out', 'supplier'],
+        ['fuel', 'Diesel, oil & gas', 'out', 'supplier'],
+        ['field', 'Pot & field work', 'out', 'supplier'],
+        ['sand', 'Sand (balu)', 'out', 'supplier'],
+        ['polythene', 'Polythene & covers', 'out', 'supplier'],
+        ['materials', 'Timber, bamboo, tin & tools', 'out', 'supplier'],
+        ['machine', 'Machine repair & parts', 'out', 'supplier'],
+        ['electric', 'Electricity', 'out', 'supplier'],
+        ['govt', 'Licence, tax & offices', 'out', null],
+        ['police', 'Thana & police', 'out', null],
+        ['transport', 'Transport & jatayat', 'out', null],
+        ['bazar', 'Bazar, food & nasta', 'out', null],
+        ['office', 'Office & household', 'out', null],
+        ['medicine', 'Medicine', 'out', null],
+        ['bkash', 'Bkash charge', 'out', null],
+        ['gift', 'Milad, gifts & boksis', 'out', null],
+        ['loan_out', 'Loan repaid', 'out', 'lender'],
+        ['loan_given', 'Loan given', 'out', 'lender'],
+        ['other_out', 'Not sorted yet', 'out', 'other'],
+        ['adjust_out', 'Cash difference (short)', 'out', null],
+    ],
+];

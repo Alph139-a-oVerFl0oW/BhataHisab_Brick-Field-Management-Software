@@ -1,0 +1,55 @@
+import { ui } from '@/lib/ui';
+import { get, requireUser, type Stock } from '@/lib/api';
+import Link from 'next/link';
+import { DayChart } from '@/components/DayChart';
+
+type Overview = { today: string; last: string | null; month: string; inHand: number; in: number; out: number; dues: number; loans: number; cost: number | null; owner: number | null; stock: Stock; byDay: { date: string; spent: number }[]; byCat: { cid: string; name: string; v: number }[] };
+export default async function OverviewPage() {
+  const { tr, num, tk, day, monthName } = await ui();
+  const user = await requireUser();
+  const v = await get<Overview>('overview');
+  if (user.role === 'employee') return <FieldHome today={v.today} stock={v.stock} />;
+  if (!v.last) return <Empty role={user.role} />;
+  const { today, last, month, inHand, stock, byDay, byCat } = v;
+  const top = Math.max(1, stock.raw, stock.kiln, stock.ready, stock.delivered);
+  const stages: [string, number, string][] = [['Raw bricks', stock.raw, 'made and still good'], ['In the kiln', stock.kiln, 'loaded, not yet unloaded'], ['Finished bricks in the field', stock.ready, 'unloaded, not yet delivered'], ['Delivered', stock.delivered, 'sent to customers']];
+  return (
+    <div className="stack">
+      <div className="head"><div><h1>{day(today, true)}</h1><p>{last === today ? tr('Today’s cash book has entries.') : tr('Last entry in the cash book: {d}.', { d: day(last) })}</p></div>
+        <div className="row"><Link className="btn" href="/cashbook">{tr('Open today’s cash book')}</Link><Link className="btn quiet" href="/sales/new">{tr('New brick sale')}</Link></div></div>
+      <dl className="figures">
+        <div><dt>{tr('Cash in hand')}</dt><dd>{tk(inHand)}</dd></div>
+        <div><dt>{tr('Received today')}</dt><dd>{tk(v.in)}</dd></div>
+        <div><dt>{tr('Spent today')}</dt><dd>{tk(v.out)}</dd></div>
+        <div><dt><Link href="/dues">{tr('Customers owe')}</Link></dt><dd>{tk(v.dues)}</dd></div>
+        <div><dt><Link href="/loans">{tr('Loans to repay')}</Link></dt><dd>{tk(v.loans)}</dd></div>
+      </dl>
+      <section className="sheet"><h2>{tr('Bricks')}</h2>
+        <div className="stages">{stages.map(([k, n, hint], i) => (
+          <div key={k} className={`s${i + 1}`}><div className="wall" aria-hidden="true"><i style={{ height: n > 0 ? `${Math.max(12, Math.round((n / top) * 6) * 12)}px` : 0 }} /></div><span>{tr(k)}</span><b className={n < 0 ? 'bad' : ''}>{num(n)}</b><span className="muted small">{tr(hint)}</span></div>))}
+        </div>
+        {(stock.raw < 0 || stock.kiln < 0 || stock.ready < 0) && <p className="bad small" style={{ marginTop: 12 }}>{tr('A negative count means an earlier stage was not recorded. Add it in Production & stock.')}</p>}
+      </section>
+      <div className="two">
+        <section className="sheet"><h2>{tr('Spent each day')}</h2><p className="muted small">{tr('14 days up to {d}', { d: day(last) })}</p><DayChart data={byDay} /></section>
+        <section className="sheet"><h2>{tr('Where money went in {m}', { m: monthName(month) })}</h2><div className="hbars">{byCat.map((c) => [
+          <Link key={c.cid} href={`/reports?from=${month}-01&category=${c.cid}`}>{tr(c.name)}</Link>, <div key={`${c.cid}b`}><div className="bar" style={{ width: `${(c.v / byCat[0].v) * 100}%` }} /></div>, <span key={`${c.cid}v`} className="num">{tk(c.v)}</span>])}</div></section>
+      </div>
+      {v.cost != null && <dl className="figures"><div><dt>{tr('Owner money put in this season')}</dt><dd>{tk(v.owner)}</dd></div><div><dt>{tr('Total cost this season')}</dt><dd>{tk(v.cost)}</dd></div><div><dt><Link href="/profit">{tr('Profit & loss')}</Link></dt><dd><Link href="/profit" style={{ fontSize: 17 }}>{tr('Open report')}</Link></dd></div></dl>}
+    </div>
+  );
+}
+async function FieldHome({ today, stock }: { today: string; stock: Stock }) {
+  const { tr, num, day } = await ui();
+  return (
+    <div className="stack"><h1>{day(today, true)}</h1>
+      <dl className="figures"><div><dt>{tr('Raw bricks')}</dt><dd>{num(stock.raw)}</dd></div><div><dt>{tr('In the kiln')}</dt><dd>{num(stock.kiln)}</dd></div><div><dt>{tr('Finished bricks in the field')}</dt><dd>{num(stock.ready)}</dd></div><div><dt>{tr('Waiting for delivery')}</dt><dd>{num(stock.waiting)}</dd></div></dl>
+      <div className="row"><Link className="btn" href="/production">{tr('Add production')}</Link><Link className="btn" href="/deliveries">{tr('Add a delivery')}</Link><Link className="btn quiet" href="/materials">{tr('Raw materials')}</Link><Link className="btn quiet" href="/labour">{tr('Count a team')}</Link></div></div>
+  );
+}
+async function Empty({ role }: { role: string }) {
+  const { tr } = await ui();
+  return (
+  <div className="stack"><h1>{tr('Start your khata')}</h1><div className="sheet"><h2>{tr('Bring in your Excel file')}</h2><p>{tr('Import the whole season’s khata, or start with today’s first entry.')}</p><div className="row" style={{ marginTop: 14 }}>{role === 'ceo' && <Link className="btn" href="/import">{tr('Import Excel')}</Link>}<Link className="btn quiet" href="/cashbook">{tr('Open today’s cash book')}</Link></div></div></div>
+);
+}
