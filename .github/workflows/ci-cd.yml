@@ -1,4 +1,4 @@
-# Checks every change. When main changes and the checks pass, the backend goes to the hosting.
+# Checks every change. When main changes and the checks pass, the backend is published and the hosting installs it.
 # The website (frontend) is deployed by Vercel itself, which watches this repository.
 name: Check and deploy
 
@@ -49,25 +49,24 @@ jobs:
       - run: composer install --no-dev --no-interaction --prefer-dist
       - run: php tests/smoke.php
 
-  deploy-backend:
-    name: Deploy backend to Hostnin
+  publish-backend:
+    name: Publish backend for Hostnin
     needs: [frontend, backend]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     env:
-      HOSTING: ${{ secrets.HOSTING }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Is the hosting connected?
-        id: ready
-        run: |
-          if [ -n "$HOSTING" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"
-          else echo "::notice::The hosting is not connected yet. Add the secret HOSTING, see DEPLOY.md."; fi
       - uses: actions/checkout@v7
-        if: steps.ready.outputs.yes
-      - if: steps.ready.outputs.yes
-        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
         working-directory: backend
-      # The key can only hand over a new backend. It never touches .env or saved files on the server.
-      - name: Send the backend
-        if: steps.ready.outputs.yes
-        run: bash hosting/send.sh
+      # The hosting looks here every 5 minutes and installs a new version by itself (hosting/connect.sh)
+      - name: Publish
+        run: |
+          tar czf backend.tar.gz -C backend --exclude=./.env --exclude=./tests --exclude=./storage --exclude='./bootstrap/cache/*.php' .
+          echo "$GITHUB_SHA $(sha256sum backend.tar.gz | cut -d' ' -f1)" > VERSION
+          gh release view backend >/dev/null 2>&1 || gh release create backend --target "$GITHUB_SHA" --prerelease --title "Backend for the hosting" --notes "Installed on the hosting automatically. Do not delete."
+          gh release upload backend backend.tar.gz --clobber
+          gh release upload backend VERSION --clobber

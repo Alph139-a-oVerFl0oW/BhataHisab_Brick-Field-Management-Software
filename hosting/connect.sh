@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Run once in the Terminal of the hosting. It connects the database and lets GitHub deliver the backend.
-#   bash connect.sh <website address> <ssh user@server> <ssh port>
-# Safe to run again: it keeps the database details and makes a new GitHub key.
+# Run once in the Terminal of the hosting:  bash connect.sh <website address>
+# It connects the database, installs the backend from GitHub, and fetches new versions by itself every 5 minutes.
+# No key or password is shared with GitHub. Safe to run again.
 set -euo pipefail
-site=${1:?website address missing}; login=${2:?user@server missing}; port=${3:-22}
+site=${1:?website address missing}
+from=${BACKEND_FROM:-https://github.com/Alph139-a-oVerFl0oW/BhataHisab_Brick-Field-Management-Software/releases/download/backend}
 root="$HOME/websites/$site"; own="$HOME/.bhatahishab"
 [ -d "$root" ] || { echo "The folder $root does not exist. Create the website on the hosting first."; exit 1; }
 app="$root/backend"; [ -d "$root/backend_bhataHishab" ] && app="$root/backend_bhataHishab"
-mkdir -p "$app/public" "$own"; chmod 700 "$own"
+mkdir -p "$app/public" "$own"; chmod 700 "$own"; new=
 quote() { local v=${1//\\/\\\\}; v=${v//\"/\\\"}; v=${v//\$/\\\$}; printf '"%s"' "$v"; }
 
 if [ -f "$app/.env" ]; then
   echo "The database details are already saved. Keeping them."
 else
+  new=1
   echo "Type the details of the NEW database you created for BhataHishab."
   read -rp "Database name: " db
   read -rp "Database username: " user
@@ -46,53 +48,71 @@ EOF
   )
 fi
 
-# What GitHub's key may do: hand over a new backend, and nothing else.
-cat > "$own/receive.sh" <<EOF
+cat > "$own/update.sh" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 app=$(printf %q "$app")
+own=$(printf %q "$own")
+from=$(printf %q "$from")
 EOF
-cat >> "$own/receive.sh" <<'E2'
-next="$app/.next"; prev="$app/.previous"
-rm -rf "$next"; mkdir -p "$next"
-tar xzf - -C "$next"
-[ -f "$next/artisan" ] && [ -f "$next/vendor/autoload.php" ] || { echo "The backend did not arrive completely. Nothing was changed."; rm -rf "$next"; exit 1; }
-rm -rf "$prev"; mkdir -p "$prev"
-for i in app bootstrap config database lang resources routes tests vendor public artisan composer.json composer.lock server-setup.sh; do
-  if [ -e "$app/$i" ]; then mv "$app/$i" "$prev/$i"; fi
-  if [ -e "$next/$i" ]; then mv "$next/$i" "$app/$i"; fi
-done
-rm -rf "$next"
-mkdir -p "$app"/storage/{app,logs} "$app"/storage/framework/{cache/data,sessions,views} "$app/bootstrap/cache"
-echo "The new backend files are in place."
+cat >> "$own/update.sh" <<'E2'
+# Two updates must never run at the same time
+exec 9>"$own/lock"; flock -n 9 || { echo "An update is already running."; exit 0; }
+get() { curl -fsSL --retry 2 --max-time 240 -o "$2" "$from/$1"; }
 value() { sed -n "s/^$1=//p" "$app/.env"; }
+tmp=$(mktemp -d "$own/tmp.XXXXXX"); trap 'rm -rf "$tmp"' EXIT
+
+get VERSION "$tmp/version" || { echo "GitHub could not be reached. The backend stays as it is."; exit 1; }
+want=$(cut -d' ' -f1 "$tmp/version"); sum=$(cut -d' ' -f2 "$tmp/version")
+[[ $want =~ ^[0-9a-f]{40}$ && $sum =~ ^[0-9a-f]{64}$ ]] || { echo "The version file from GitHub is not complete."; exit 1; }
+[ "$(cat "$own/live" 2>/dev/null)" != "$want" ] || { echo "The backend is up to date."; exit 0; }
+
+if [ "$(cat "$own/files" 2>/dev/null)" != "$want" ]; then
+  get backend.tar.gz "$tmp/backend.tar.gz" || { echo "The backend could not be downloaded."; exit 1; }
+  echo "$sum  $tmp/backend.tar.gz" | sha256sum -c --quiet - >/dev/null 2>&1 || { echo "GitHub is still publishing this version. Try again in a minute."; exit 1; }
+  next="$app/.next"; prev="$app/.previous"
+  rm -rf "$next"; mkdir -p "$next"; tar xzf "$tmp/backend.tar.gz" -C "$next"
+  [ -f "$next/artisan" ] && [ -f "$next/vendor/autoload.php" ] || { echo "The backend did not arrive completely. Nothing was changed."; rm -rf "$next"; exit 1; }
+  rm -rf "$prev"; mkdir -p "$prev"
+  for i in app bootstrap config database lang resources routes tests vendor public artisan composer.json composer.lock server-setup.sh; do
+    if [ -e "$app/$i" ]; then mv "$app/$i" "$prev/$i"; fi
+    if [ -e "$next/$i" ]; then mv "$next/$i" "$app/$i"; fi
+  done
+  rm -rf "$next"
+  mkdir -p "$app"/storage/{app,logs} "$app"/storage/framework/{cache/data,sessions,views} "$app/bootstrap/cache"
+  echo "$want" > "$own/files"; echo "The new backend files are in place."
+fi
+
 url=$(value APP_URL)
-if ! answer=$(curl -sS --max-time 100 -w '\n%{http_code}' -X POST -H "Accept: application/json" -H "X-Deploy-Key: $(value DEPLOY_KEY)" "$url/api/deploy/migrate" 2>&1) || [ "${answer##*$'\n'}" != 200 ]; then
-  echo "The files are uploaded, but $url did not answer correctly:"; printf '%s\n' "$answer" | head -c 600; echo
-  echo "Check on the hosting: PHP version 8.3, document root ${app##*/}/public, and SSL turned on. Then run this again from GitHub."
+answer=$(curl -sS --max-time 100 -w '\n%{http_code}' -X POST -H "Accept: application/json" -H "X-Deploy-Key: $(value DEPLOY_KEY)" "$url/api/deploy/migrate" 2>&1) || true
+if [ "${answer##*$'\n'}" != 200 ]; then
+  echo "The files are in place, but $url did not answer correctly yet:"; printf '%s\n' "$answer" | head -c 500; echo
+  echo "Check on the hosting: document root ${app##*/}/public, PHP version 8.3, and SSL active."
+  echo "It tries again by itself every 5 minutes. To try now: bash ~/.bhatahishab/update.sh"
   exit 1
 fi
-echo "The database is up to date. The backend is live."
+echo "$want" > "$own/live"; echo "The database is up to date. The backend is live."
 E2
-chmod 700 "$own/receive.sh"
+chmod 700 "$own/update.sh"
 
-mkdir -p "$HOME/.ssh"; chmod 700 "$HOME/.ssh"; touch "$HOME/.ssh/authorized_keys"; chmod 600 "$HOME/.ssh/authorized_keys"
-tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-ssh-keygen -q -t ed25519 -N '' -C bhatahishab-github -f "$tmp/key"
-grep -v ' bhatahishab-github$' "$HOME/.ssh/authorized_keys" > "$tmp/keys" || true
-[ ! -s "$tmp/keys" ] || [ -z "$(tail -c1 "$tmp/keys")" ] || echo >> "$tmp/keys"
-printf 'command="bash %s/receive.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding %s\n' "$own" "$(cat "$tmp/key.pub")" >> "$tmp/keys"
-cat "$tmp/keys" > "$HOME/.ssh/authorized_keys"
-{ echo "login=$login"; echo "port=$port"; (ssh-keyscan -T 5 -p "$port" "${login#*@}" 2>/dev/null || true) | grep -v '^#' | sed 's/^/host=/' || true; cat "$tmp/key"; } > "$tmp/secret"
+# The earlier version of this script used an SSH key for GitHub. Take it away again.
+if [ -f "$HOME/.ssh/authorized_keys" ] && grep -q ' bhatahishab-github$' "$HOME/.ssh/authorized_keys"; then
+  rest=$(grep -v ' bhatahishab-github$' "$HOME/.ssh/authorized_keys" || true)
+  if [ -n "$rest" ]; then printf '%s\n' "$rest" > "$HOME/.ssh/authorized_keys"; else : > "$HOME/.ssh/authorized_keys"; fi
+  rm -f "$own/receive.sh"; echo "The old GitHub key was removed."
+fi
 
+echo "Fetching the backend from GitHub..."
+ok=1; bash "$own/update.sh" || ok=
+line="*/5 * * * * /bin/bash $own/update.sh >$own/update.log 2>&1"
+{ (crontab -l 2>/dev/null || true) | grep -vF "$own/update.sh" || true; echo "$line"; } > "$own/cron"
 echo
 echo "=============================================================="
-echo "1. SETUP CODE, for creating your CEO account. Keep it private:"
-sed -n 's/^SETUP_CODE=/   /p' "$app/.env"
-echo
-echo "2. GITHUB SECRET named HOSTING. Copy the whole line between the arrows:"
-echo "vvvvvvvv"
-base64 < "$tmp/secret" | tr -d '\n'; echo
-echo "^^^^^^^^"
-echo "Document root for this website: ${app##*/}/public"
+if crontab "$own/cron" 2>/dev/null; then echo "Automatic updates: ON, every 5 minutes."
+else echo "Automatic updates: add this in Hostnin > Cron jobs, every 5 minutes:"; echo "   /bin/bash $own/update.sh"; fi
+rm -f "$own/cron"
+if [ -n "$ok" ]; then echo "Backend: LIVE. Check it at https://$site/api/status"
+else echo "Backend: NOT LIVE YET. Read the lines above."; fi
+if [ -n "$new" ]; then echo "Setup code for your CEO account (keep it private): $(sed -n 's/^SETUP_CODE=//p' "$app/.env")"
+else echo "Your setup code has not changed."; fi
 echo "=============================================================="
