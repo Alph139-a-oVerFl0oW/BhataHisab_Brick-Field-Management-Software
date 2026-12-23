@@ -1,23 +1,23 @@
 # Putting BhataHishab online
 
-Code goes to GitHub. GitHub checks it, sends the backend to Hostnin, and Vercel builds the website. Nothing is uploaded by hand.
+Code goes to GitHub. GitHub checks it, publishes the backend for Hostnin, and Vercel builds the website. Nothing is uploaded by hand.
 
 ## 1. Hostnin (once)
 
 1. Website settings: **PHP version** 8.3 or newer, **SSL** on.
 2. **Databases**: create a new database and user with all privileges. Do not use the database of another website.
-3. **Terminal**: run `hosting/connect.sh` with the website address, the SSH login and the SSH port, as shown on the hosting page:
+3. **Document root**: `backend/public` (`backend_bhataHishab/public` on the test website). Without `/public`, private files could be opened from the internet.
+4. **Terminal**:
    ```
-   bash <(curl -fsSL https://raw.githubusercontent.com/Alph139-a-oVerFl0oW/BhataHisab_Brick-Field-Management-Software/main/hosting/connect.sh) <website address> <user@server> <port>
+   bash <(curl -fsSL https://raw.githubusercontent.com/Alph139-a-oVerFl0oW/BhataHisab_Brick-Field-Management-Software/main/hosting/connect.sh) <website address>
    ```
-   It saves the database details in a private `.env` file, and prints the setup code, the GitHub secret and the document root.
-4. **Document root**: the folder it printed, ending in `/public`. Without `/public`, private files could be opened from the internet.
+   It saves the database details in a private `.env` file, installs the backend and shows the setup code.
+   From then on the server looks at GitHub every 5 minutes and installs a new version by itself. The last result is in `~/.bhatahishab/update.log`.
 
-## 2. GitHub (once)
+## 2. GitHub
 
-**Settings > Secrets and variables > Actions > New repository secret**: name `HOSTING`, value the long line from step 1.
-Then **Actions > Check and deploy > Run workflow**. When it is green, `https://<website address>/api/status` shows `{"ready":false}`.
-The key in this secret can only hand over a new backend. To cancel it, delete the line ending in `bhatahishab-github` from `~/.ssh/authorized_keys` on the hosting.
+Nothing to set up. Every change on `main` is checked and published as the release named `backend`. Do not delete that release.
+The hosting reads it without a password, so tell your developer before making the repository private.
 
 ## 3. Vercel (once)
 
@@ -63,4 +63,4 @@ Turn on the hosting's automatic backup, or use **Backup > Download a MySQL Datab
 | "The backend is not ready" on the website | Open `/api/status` on the backend address. If it fails, check the subdomain folder, PHP version and `.env` |
 | `/api/status` shows "Server Error" | Database name, user or password in `.env`. Details are in `backend/storage/logs/laravel.log` |
 | You are signed out at once, or always "Sign in again" | The hosting may be removing the Authorization header. Check that `public/.htaccess` was uploaded |
-| "Send the backend" is red | Open it and read the last lines. They say what to check |
+| A change does not arrive on Hostnin | Run `bash ~/.bhatahishab/update.sh` in the Terminal and read the last lines |
