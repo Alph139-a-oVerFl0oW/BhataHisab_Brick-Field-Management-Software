@@ -1,4 +1,4 @@
-# BhataHisab
+# BhataHishab
 
 Brick field management software: cash book, sales, deliveries, production, stock, ledgers and reports.
 English and Bangla, light and dark, on phone and computer browsers.
@@ -6,7 +6,7 @@ English and Bangla, light and dark, on phone and computer browsers.
 | Folder | What it is | Runs on |
 | --- | --- | --- |
 | `frontend` | Website: Next.js, React, TypeScript | Vercel |
-| `backend` | API: PHP 8.3, Laravel 13, MySQL | Hostnin (cPanel hosting) |
+| `backend` | API: PHP 8.3, Laravel 13, MySQL | Hostnin |
 | `.github/workflows` | Checks and automatic deploy | GitHub Actions |
 
 **To put it online, follow [DEPLOY.md](DEPLOY.md).**
@@ -39,20 +39,14 @@ English and Bangla, light and dark, on phone and computer browsers.
 - Rules for saving: `backend/app/Http/Controllers` and `backend/app/Support/Khata.php`
 - Database tables: `backend/database/migrations`. After going live, add a new migration file; never edit the old one.
 
-## Run it on your own computer
+## Run it on your own Mac
 
-Needs Node.js 20.9+, PHP 8.3+, Composer and MySQL.
+Needs PHP and Composer from Laravel's installer (`/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.3)"`), and Conda. MySQL and Node.js go into a Conda environment named `bhatahishab`. Homebrew is not needed.
 
 ```
-cd backend
-composer install
-cp .env.example .env        # fill in the database, SETUP_CODE and APP_URL
-php artisan serve           # http://127.0.0.1:8000
-
-cd ../frontend              # in a second terminal
-npm install
-cp .env.example .env.local  # BACKEND_URL=http://127.0.0.1:8000
-npm run dev                 # http://localhost:3000
+bash start-local.sh     # website on http://localhost:3000, backend on http://127.0.0.1:8000
 ```
+
+Press Ctrl + C to stop. The local database is in `~/.bhatahisab`.
 
 Backend test, on an empty database whose name ends in `_test`: `DB_DATABASE=bhatahisab_test php tests/smoke.php`

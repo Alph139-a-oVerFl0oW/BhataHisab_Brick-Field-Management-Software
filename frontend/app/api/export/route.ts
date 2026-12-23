@@ -48,5 +48,5 @@ async function book(from: string, to: string, data: Data) {
   sheet('Production', [['Date', 14, dt], ['Work', 30], ['Brick type', 14], ['Bricks', 14, n], ['Team', 24], ['Note', 40]], prod.map((p) => [D(p.date), tr(STAGES[p.stage as Stage]), p.brick_type, p.qty, p.party, p.note]));
   sheet('People (balance today)', [['Name', 30], ['Work', 24], ['Place', 18], ['Phone', 16], ['You owe', 14, n], ['Paid ahead or owes you', 22, n]], parties.map((p) => [p.name, tr(PARTY_TYPES[p.type as PartyType]), p.place, p.phone, p.bal > 0 ? p.bal : null, p.bal < 0 ? -p.bal : null]));
   const buf = await wb.xlsx.writeBuffer();
-  return new Response(buf as ArrayBuffer, { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="BhataHisab ${from} to ${to}.xlsx"`, 'Cache-Control': 'no-store' } });
+  return new Response(buf as ArrayBuffer, { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="BhataHishab ${from} to ${to}.xlsx"`, 'Cache-Control': 'no-store' } });
 }

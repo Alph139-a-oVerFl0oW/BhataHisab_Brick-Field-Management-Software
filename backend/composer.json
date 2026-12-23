@@ -1,7 +1,7 @@
 {
     "name": "bhatahisab/api",
     "type": "project",
-    "description": "BhataHisab API",
+    "description": "BhataHishab API",
     "license": "proprietary",
     "require": {
         "php": "^8.3",

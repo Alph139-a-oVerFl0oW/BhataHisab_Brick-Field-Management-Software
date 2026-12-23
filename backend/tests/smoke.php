@@ -96,6 +96,20 @@ $check('employee overview holds no money', array_keys($api('GET', 'overview')[1]
 $token = $boss;
 $check('users can be switched off', $api('POST', 'users', ['id' => DB::table('users')->where('username', 'employee')->value('id'), 'name' => 'e', 'role' => 'employee', 'active' => 'no'])[0], 200);
 $check('a switched off user cannot sign in', $user('employee'), null);
+$mid = DB::table('users')->where('username', 'manager')->value('id');
+$check('details are saved', $api('POST', 'users', ['id' => $mid, 'name' => 'Karim', 'role' => 'manager', 'designation' => 'Field manager', 'shift_id' => '1', 'item_weekend' => ['5', '6']])[0], 200);
+$check('details are shown', array_values(array_filter($api('GET', 'users')[1]['users'], fn ($u) => $u['id'] === $mid))[0]['weekends'], '5,6');
+$check('a shift in use stays', $api('POST', 'shifts/delete', ['id' => '1'])[0], 422);
+$check('new sign-in details', $api('POST', 'users/credentials', ['id' => $mid, 'username' => 'karim@field.com', 'password' => 'password-1'])[0], 200);
+$check('old username stops working', $user('manager'), null);
+$token = $user('karim@field.com');
+$check('only the CEO sees users', $api('GET', 'users')[0], 403);
+$check('own password needs the current one', $api('POST', 'me/password', ['current' => 'no', 'password' => 'password-2'])[0], 422);
+$token = $boss;
+$check('user is removed', $api('POST', 'users/delete', ['id' => $mid])[0], 200);
+$check('a removed user cannot sign in', $user('karim@field.com'), null);
+$check('the username is free again', $api('POST', 'users', ['name' => 'New', 'username' => 'karim@field.com', 'password' => 'password-1', 'role' => 'employee'])[0], 200);
+$check('the CEO cannot remove themselves', $api('POST', 'users/delete', ['id' => DB::table('users')->where('username', 'boss')->value('id')])[0], 422);
 
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

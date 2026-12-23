@@ -4,6 +4,7 @@ const config: NextConfig = {
   serverExternalPackages: ['exceljs'],
   experimental: { serverActions: { bodySizeLimit: '4mb' } },
   poweredByHeader: false,
+  devIndicators: false,
   async headers() {
     return [{
       source: '/:path*',

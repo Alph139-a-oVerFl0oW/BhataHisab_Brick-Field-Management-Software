@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $t) {
             $t->id();
             $t->string('name', 120);
-            $t->string('username', 40)->unique();
+            $t->string('username', 80)->unique();
             $t->string('password');
             $t->string('role', 20);
             $t->boolean('active')->default(true);
