@@ -73,7 +73,12 @@ export async function saveMaterial(f: FormData) { return post('materials', field
 export async function saveMove(f: FormData) { return post('materials/move', fields(f)); }
 export async function deleteMove(f: FormData) { return post('materials/move/delete', fields(f)); }
 export async function sendSms(f: FormData) { return post('dues/sms', fields(f)); }
-export async function saveUser(f: FormData) { return post('users', fields(f)); }
+export async function saveUser(f: FormData) { return post('users', { item_weekend: [], ...fields(f) }); }
+export async function saveCredentials(f: FormData) { return post('users/credentials', fields(f)); }
+export async function deleteUser(f: FormData) { return post('users/delete', fields(f)); }
+export async function saveShift(f: FormData) { return post('shifts', fields(f)); }
+export async function deleteShift(f: FormData) { return post('shifts/delete', fields(f)); }
+export async function changePassword(f: FormData) { return post('me/password', fields(f)); }
 export async function undoImport() { return post('import/undo', {}); }
 
 // The Excel file is read here, then its rows go to the backend to be saved

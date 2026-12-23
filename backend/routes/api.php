@@ -9,6 +9,7 @@ use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,7 @@ Route::post('login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     // Everyone, employees included. These answers hold no money for employees.
     Route::post('logout', [AuthController::class, 'logout']);
+    Route::post('me/password', [UserController::class, 'ownPassword'])->middleware('throttle:10,1');
     Route::get('me', [AuthController::class, 'me']);
     Route::get('options', [SettingsController::class, 'options']);
     Route::get('overview', [ReportController::class, 'overview']);
@@ -82,7 +84,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('settings', [SettingsController::class, 'save']);
         Route::post('seasons', [SettingsController::class, 'saveSeason']);
         Route::post('categories', [SettingsController::class, 'saveCategory']);
-        Route::post('users', [SettingsController::class, 'saveUser']);
+        Route::get('users', [UserController::class, 'index']);
+        Route::post('users', [UserController::class, 'save']);
+        Route::post('users/credentials', [UserController::class, 'credentials']);
+        Route::post('users/delete', [UserController::class, 'delete']);
+        Route::post('shifts', [UserController::class, 'saveShift']);
+        Route::post('shifts/delete', [UserController::class, 'deleteShift']);
         Route::get('import', [ImportController::class, 'status']);
         Route::post('import', [ImportController::class, 'run']);
         Route::post('import/undo', [ImportController::class, 'undo']);

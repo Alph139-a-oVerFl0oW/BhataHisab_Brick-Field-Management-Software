@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import type { Result } from '@/app/actions';
 
 /** Sends a form to a server action. Keeps what was typed if saving fails. */
-export function ActionForm({ action, children, submit, className, confirm, keep, quiet, link }: {
-  action: (f: FormData) => Promise<Result>; children?: ReactNode; submit: string; className?: string; confirm?: string; keep?: boolean; quiet?: boolean; link?: boolean;
+export function ActionForm({ action, children, submit, className, confirm, keep, quiet, link, onDone }: {
+  action: (f: FormData) => Promise<Result>; children?: ReactNode; submit: string; className?: string; confirm?: string; keep?: boolean; quiet?: boolean; link?: boolean; onDone?: (message?: string) => void;
 }) {
   const { tr } = useUi();
   const [msg, setMsg] = useState<Result | null>(null);
@@ -23,6 +23,7 @@ export function ActionForm({ action, children, submit, className, confirm, keep,
       try {
         const r = await action(data);
         setMsg(r);
+        if (!r.error) onDone?.(r.ok);
         if (r.go) router.push(r.go);
         else if (!r.error && !keep) { form.reset(); setRound((n) => n + 1); }
       } catch {

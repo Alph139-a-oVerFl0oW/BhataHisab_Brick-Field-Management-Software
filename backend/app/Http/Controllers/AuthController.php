@@ -57,7 +57,7 @@ class AuthController extends Controller
     public function login(Request $r)
     {
         $in = new Input($r);
-        $username = mb_strtolower($in->str('username', 40));
+        $username = mb_strtolower($in->str('username', 80));
         $key = 'login:'.$username;
         $this->limit($key);
         $user = User::where('username', $username)->where('active', true)->first();
@@ -79,7 +79,7 @@ class AuthController extends Controller
 
     public function me(Request $r)
     {
-        return ['user' => $r->user()->only('id', 'name', 'username', 'role'), 'settings' => Khata::settings(), 'season' => Khata::season(),
+        return ['user' => $r->user()->only('id', 'name', 'username', 'role', 'designation', 'photo'), 'settings' => Khata::settings(), 'season' => Khata::season(),
             'seasons' => DB::table('seasons')->orderByDesc('start_date')->get(['id', 'name']), 'covered' => DB::table('seasons')->where('start_date', '<=', today()->toDateString())->where('end_date', '>=', today()->toDateString())->exists()];
     }
 
@@ -114,8 +114,8 @@ class AuthController extends Controller
 
     public static function username(Input $in): string
     {
-        $u = mb_strtolower($in->str('username', 40));
-        return preg_match('/^[a-z0-9._-]{3,40}$/', $u) ? $u : throw new Problem('Username needs 3 or more letters or numbers, without spaces.');
+        $u = mb_strtolower($in->str('username', 80));
+        return preg_match('/^[a-z0-9._@+-]{3,80}$/', $u) ? $u : throw new Problem('Username needs 3 or more letters or numbers, without spaces.');
     }
 
     public static function password(Request $r): string

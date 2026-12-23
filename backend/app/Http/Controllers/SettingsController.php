@@ -8,7 +8,6 @@ use App\Support\Problem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-use App\Models\User;
 
 class SettingsController extends Controller
 {
@@ -31,7 +30,6 @@ class SettingsController extends Controller
             'categories' => array_map(fn ($c) => ['active' => (bool) $c->active] + (array) $c, DB::table('categories')->orderBy('kind')->orderBy('sort')->get(['id', 'name', 'kind', 'active'])->all()),
             'seasons' => DB::table('seasons')->orderByDesc('start_date')->get(),
             'smsReady' => (bool) config('brickfield.sms_key'),
-            'users' => User::orderBy('id')->get(['id', 'name', 'username', 'role', 'active']),
         ];
     }
 
@@ -80,35 +78,6 @@ class SettingsController extends Controller
             $id ? DB::table('seasons')->where('id', $id)->update($row) : DB::table('seasons')->insert($row);
             Khata::log($id ? 'changed' : 'added', 'season', $row['name']);
             return Khata::ok('Season saved.');
-        });
-    }
-
-    public function saveUser(Request $r)
-    {
-        $in = new Input($r);
-        $id = $in->id();
-        $role = $in->str('role');
-        $name = $in->need('name', 'a name');
-        if (! in_array($role, config('brickfield.roles'), true)) {
-            throw new Problem('Choose a role.');
-        }
-        $password = ! $id || $in->str('password') !== '' ? AuthController::password($r) : null;
-        return Khata::save(function () use ($in, $id, $role, $name, $password) {
-            if ($id) {
-                $u = User::lockForUpdate()->find($id) ?? throw new Problem('User not found.');
-                $active = $in->str('active') !== 'no';
-                if ($id === auth()->id() && ($role !== 'ceo' || ! $active)) {
-                    throw new Problem('You can’t remove your own CEO access.');
-                }
-                $u->update(['name' => $name, 'role' => $role, 'active' => $active] + ($password ? ['password' => $password] : []));
-                if (! $active || $password) {
-                    $u->tokens()->when($id === auth()->id(), fn ($q) => $q->where('id', '!=', auth()->user()->currentAccessToken()->id))->delete();
-                }
-            } else {
-                User::create(['name' => $name, 'username' => AuthController::username($in), 'password' => $password, 'role' => $role, 'active' => true]);
-            }
-            Khata::log($id ? 'changed' : 'added', 'user', "$name, $role");
-            return Khata::ok('User saved.');
         });
     }
 }

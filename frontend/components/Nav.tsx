@@ -1,6 +1,8 @@
 'use client';
 import { useUi } from './UiProvider';
 import { Prefs } from './Prefs';
+import { Avatar } from './Avatar';
+import { Mark, Wordmark } from './Logo';
 import { OFFICE, PROFIT, type Role } from '@/lib/constants';
 import { Fragment, useState, useTransition } from 'react';
 import Link from 'next/link';
@@ -13,10 +15,10 @@ const GROUPS: Item[][] = [
   [['/production', 'Production & stock'], ['/rounds', 'Kiln rounds'], ['/materials', 'Raw materials'], ['/purchases', 'Coal & purchases', OFFICE], ['/labour', 'Labour & salary']],
   [['/parties', 'People & ledgers', OFFICE], ['/loans', 'Loans', OFFICE], ['/advances', 'Season advances', PROFIT]],
   [['/profit', 'Profit & loss', PROFIT], ['/areas', 'Sales by area', OFFICE], ['/reports', 'Reports', OFFICE], ['/activity', 'Activity log', OFFICE]],
-  [['/import', 'Import Excel', ['ceo']], ['/settings', 'Settings', ['ceo']]],
+  [['/users', 'Users & shifts', ['ceo']], ['/import', 'Import Excel', ['ceo']], ['/settings', 'Settings', ['ceo']]],
 ];
 
-export function Nav({ company, user, season, seasons }: { company: string; user: { name: string; role: Role }; season: number; seasons: { id: number; name: string }[] }) {
+export function Nav({ user }: { user: { name: string; role: Role; designation: string | null; photo: string | null } }) {
   const { tr } = useUi();
   const path = usePathname(), router = useRouter();
   const [open, setOpen] = useState(false), [, start] = useTransition();
@@ -26,13 +28,12 @@ export function Nav({ company, user, season, seasons }: { company: string; user:
   return (
     <header className="side">
       <div className="bar-top">
-        <div className="brand">{company}<span>{tr('Brick field management')}</span></div>
+        <Link href="/" className="brand"><Mark /><span><Wordmark /><small>{tr('Brick field management')}</small></span></Link>
         <button className="menu-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? tr('Close') : tr('Menu')}</button>
       </div>
       <div className={open ? 'drop open' : 'drop'}>
-        {seasons.length > 0 && <label className="season">{tr('Season')}<select value={season} onChange={(e) => { document.cookie = `bh_season=${e.target.value}; path=/; max-age=31536000; samesite=lax`; router.refresh(); }}>{seasons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
         <nav className="nav">{GROUPS.map((g) => g.filter(([, , who]) => !who || who.includes(user.role))).filter((g) => g.length).map((g, i) => <Fragment key={i}>{i > 0 && <hr />}{g.map(item)}</Fragment>)}</nav>
-        <footer><Prefs />{user.name}, {tr(user.role)}<br /><button onClick={() => start(async () => { const r = await logout(); router.push(r.go!); })}>{tr('Sign out')}</button></footer>
+        <footer><Prefs /><Link href="/account" className="me" onClick={() => setOpen(false)}><Avatar name={user.name} photo={user.photo} size={38} /><span><b>{user.name}</b>{user.designation || tr(user.role)}</span></Link><button onClick={() => start(async () => { const r = await logout(); router.push(r.go!); })}>{tr('Sign out')}</button></footer>
       </div>
     </header>
   );

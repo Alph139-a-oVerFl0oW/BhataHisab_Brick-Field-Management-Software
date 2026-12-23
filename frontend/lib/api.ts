@@ -9,15 +9,14 @@ import type { Kind, PartyType, Role } from './constants';
 /* Every call to the PHP backend goes through this file, on the server. The browser never sees the sign-in token. */
 
 const COOKIE = 'bh_session';
-export const SEASON_COOKIE = 'bh_season';
 export const backendUrl = () => (process.env.BACKEND_URL ?? '').trim().replace(/\/+$/, '').replace(/\/api$/, '');
 
 export async function call(path: string, init: { method?: string; body?: unknown; open?: boolean } = {}) {
   if (!backendUrl()) throw new Error('BACKEND_URL is not set.');
-  const jar = await cookies(), token = jar.get(COOKIE)?.value, season = jar.get(SEASON_COOKIE)?.value;
+  const jar = await cookies(), token = jar.get(COOKIE)?.value;
   const res = await fetch(`${backendUrl()}/api/${path}`, {
     method: init.method ?? 'GET', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(50_000),
-    headers: { Accept: 'application/json', 'Accept-Language': (await ui()).lang, ...(init.body !== undefined && { 'Content-Type': 'application/json' }), ...(season && /^\d{1,9}$/.test(season) && { 'X-Season': season }), ...(token && !init.open && { Authorization: `Bearer ${token}` }) },
+    headers: { Accept: 'application/json', 'Accept-Language': (await ui()).lang, ...(init.body !== undefined && { 'Content-Type': 'application/json' }), ...(token && !init.open && { Authorization: `Bearer ${token}` }) },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const type = res.headers.get('content-type') ?? '';
@@ -44,7 +43,7 @@ export async function keepSession(token: string, days: number) {
 export async function dropSession() { (await cookies()).delete(COOKIE); }
 export async function hasSession() { return Boolean((await cookies()).get(COOKIE)?.value); }
 
-export type User = { id: number; name: string; username: string; role: Role };
+export type User = { id: number; name: string; username: string; role: Role; designation: string | null; photo: string | null };
 export type Settings = { company: string; address: string; phone: string; brickTypes: string[]; smsTemplate: string };
 export type Season = { id: number; name: string; from: string; to: string };
 const me = cache(() => get<{ user: User; settings: Settings; season: Season; seasons: { id: number; name: string }[]; covered: boolean }>('me'));
