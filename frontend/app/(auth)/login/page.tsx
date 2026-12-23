@@ -1,4 +1,5 @@
 import { ui } from '@/lib/ui';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { ActionForm } from '@/components/ActionForm';
@@ -11,11 +12,11 @@ export default async function Login() {
   await connection();
   if (!backendUrl()) redirect('/setup');
   const ready = await call('status', { open: true }).then((r) => r.data.ready as boolean, () => null);
-  if (ready === false) redirect('/setup');
   return <><h1>{tr('Sign in')}</h1>
     {ready == null && <p className="notice" style={{ marginTop: 14 }}>{tr('The backend server is not answering. Try again in a minute.')}</p>}
     <ActionForm action={login} submit={tr('Sign in')} keep>
       <label>{tr('Username')}<input name="username" required autoComplete="username" autoCapitalize="none" /></label>
       <label>{tr('Password')}<input name="password" type="password" required autoComplete="current-password" /></label>
-    </ActionForm></>;
+    </ActionForm>
+    {ready === false && <p className="muted" style={{ marginTop: 22 }}>{tr('No account exists yet.')}{' '}<Link href="/setup">{tr('Create the CEO account')}</Link></p>}</>;
 }

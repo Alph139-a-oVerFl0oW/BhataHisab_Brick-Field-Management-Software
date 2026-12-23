@@ -13,7 +13,7 @@ type Open = { kind: 'user' | 'login'; user?: Person } | { kind: 'shift'; shift?:
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ROLES: [Role, string][] = [
   ['employee', 'Employee: production, deliveries and stock only'], ['accountant', 'Accountant: all accounts and profit'],
-  ['manager', 'Manager: daily work and money, not owner money or profit'], ['ceo', 'CEO: everything'],
+  ['manager', 'Manager: daily work and money, not owner money or profit'],
 ];
 
 export function UserBoard({ users, shifts, me }: { users: Person[]; shifts: Shift[]; me: number }) {
@@ -77,7 +77,7 @@ function UserForm({ user, shifts, me, done }: { user?: Person; shifts: Shift[]; 
         <label>{tr('Full name')}<input name="name" required maxLength={120} defaultValue={user?.name} /></label>
         <label>{tr('Phone')}<input name="phone" type="tel" maxLength={30} defaultValue={user?.phone ?? ''} /></label>
         {!user && <><label className="wide">{tr('Username or email')}<input name="username" required autoCapitalize="none" autoComplete="off" maxLength={80} /></label><Password label={tr('Password')} hint={tr('8 characters or more')} required /></>}
-        <label className="wide">{tr('Role')}{user?.id === me ? <><input type="hidden" name="role" value="ceo" /><input disabled value={tr('CEO: everything')} /></> : <select name="role" defaultValue={user?.role ?? 'employee'}>{ROLES.map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}</select>}</label>
+        <label className="wide">{tr('Role')}{user?.role === 'ceo' ? <><input type="hidden" name="role" value="ceo" /><input disabled value={tr('CEO: everything')} /></> : <select name="role" defaultValue={user?.role ?? 'employee'}>{ROLES.map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}</select>}</label>
         <label>{tr('Designation')}<input name="designation" maxLength={120} defaultValue={user?.designation ?? ''} /></label>
         <label>{tr('Joined on')}<input type="date" name="joined_on" defaultValue={user?.joined_on ?? ''} /></label>
         <label className={user && user.id !== me ? undefined : 'wide'}>{tr('Shift')}<select name="shift_id" defaultValue={user?.shift_id ?? ''}><option value="">{tr('No shift')}</option>{shifts.map((s) => <option key={s.id} value={s.id}>{tr(s.name)}</option>)}</select></label>
