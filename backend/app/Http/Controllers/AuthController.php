@@ -60,7 +60,7 @@ class AuthController extends Controller
         $username = mb_strtolower($in->str('username', 80));
         $key = 'login:'.$username;
         $this->limit($key);
-        $user = User::where('username', $username)->where('active', true)->first();
+        $user = Schema::hasTable('users') ? User::where('username', $username)->where('active', true)->first() : null;
         $password = $r->input('password');
         if (! $user || ! is_string($password) || ! Hash::check($password, $user->password)) {
             RateLimiter::hit($key, self::WAIT);

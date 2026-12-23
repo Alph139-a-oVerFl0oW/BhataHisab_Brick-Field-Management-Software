@@ -137,5 +137,6 @@
  "People are on this shift. Move them to another shift first.": "এই শিফটে লোক আছে। আগে তাদের অন্য শিফটে দিন।",
  "The current password is wrong.": "বর্তমান পাসওয়ার্ড ভুল।",
  "Password changed.": "পাসওয়ার্ড বদলানো হয়েছে।",
- "the shift name": "শিফটের নাম"
+ "the shift name": "শিফটের নাম",
+ "There is only one CEO account.": "সিইও অ্যাকাউন্ট একটিই থাকে।"
 }

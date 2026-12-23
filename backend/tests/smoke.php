@@ -109,6 +109,8 @@ $token = $boss;
 $check('user is removed', $api('POST', 'users/delete', ['id' => $mid])[0], 200);
 $check('a removed user cannot sign in', $user('karim@field.com'), null);
 $check('the username is free again', $api('POST', 'users', ['name' => 'New', 'username' => 'karim@field.com', 'password' => 'password-1', 'role' => 'employee'])[0], 200);
+$check('nobody can create a second CEO', $api('POST', 'users', ['name' => 'Two', 'username' => 'second', 'password' => 'password-1', 'role' => 'ceo'])[0], 422);
+$check('nobody can be made CEO', $api('POST', 'users', ['id' => DB::table('users')->where('username', 'karim@field.com')->value('id'), 'name' => 'New', 'role' => 'ceo'])[0], 422);
 $check('the CEO cannot remove themselves', $api('POST', 'users/delete', ['id' => DB::table('users')->where('username', 'boss')->value('id')])[0], 422);
 
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";

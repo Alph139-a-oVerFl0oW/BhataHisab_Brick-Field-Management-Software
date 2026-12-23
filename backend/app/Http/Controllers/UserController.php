@@ -53,6 +53,9 @@ class UserController extends Controller
             $row['shift_id'] = $in->id('shift_id') ? Khata::find('shifts', $in->id('shift_id'), 'Choose a shift from the list.')->id : null;
             if ($id) {
                 $u = $this->user($id);
+                if ($row['role'] === 'ceo' && $u->role !== 'ceo') {
+                    throw new Problem('There is only one CEO account.');
+                }
                 if ($id === auth()->id() && ($row['role'] !== 'ceo' || ! $row['active'])) {
                     throw new Problem('You can’t remove your own CEO access.');
                 }
@@ -61,6 +64,9 @@ class UserController extends Controller
                     $u->tokens()->delete();
                 }
             } else {
+                if ($row['role'] === 'ceo') {
+                    throw new Problem('There is only one CEO account.');
+                }
                 User::create($row);
             }
             Khata::log($id ? 'changed' : 'added', 'user', "{$row['name']}, {$row['role']}");
