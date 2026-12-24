@@ -9,7 +9,7 @@ import { deleteHeadcount, saveHeadcount } from '@/app/actions';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Labour & salary') });
 export default async function Labour() {
   const { tr, num, tk, day, monthName } = await ui();
-  const user = await requireUser(), office = user.role !== 'employee', edit = true;
+  const user = await requireUser('labour'), office = user.role !== 'employee', edit = true;
   const { teams, months, staff } = await get<{ teams: { id: number; date: string; team: string; headcount: number }[]; months: { m: string; cost: number; roj: number; counted: number; mistree: number }[]; staff: { id: number; name: string; m: string; v: number }[] }>('labour');
   const cols = [...new Set(staff.map((s) => s.m))].sort().slice(-6), people = [...new Map(staff.map((s) => [s.id, s.name]))];
   return (

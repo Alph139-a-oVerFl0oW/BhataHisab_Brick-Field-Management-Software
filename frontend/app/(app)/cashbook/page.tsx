@@ -7,12 +7,12 @@ import { EntryForm } from '@/components/EntryForm';
 import { ActionForm } from '@/components/ActionForm';
 import { PrintButton } from '@/components/Print';
 import { closeDay, reopenDay } from '@/app/actions';
-import { OFFICE, PAY_TYPES } from '@/lib/constants';
+import { PAY_TYPES } from '@/lib/constants';
 
 export const generateMetadata = async () => ({ title: (await ui()).tr('Cash book') });
 export default async function CashBook({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { tr, num, tk, day } = await ui();
-  const user = await requireUser(OFFICE);
+  const user = await requireUser('cash');
   const { date: want } = await searchParams;
   if (want && !isDate(want)) redirect('/cashbook');
   const date = want ?? todayDhaka();

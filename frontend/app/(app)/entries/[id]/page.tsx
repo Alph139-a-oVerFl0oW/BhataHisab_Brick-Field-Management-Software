@@ -1,4 +1,3 @@
-import { OFFICE } from '@/lib/constants';
 import { ui } from '@/lib/ui';
 import { get, getFormData, requireUser, type Entry } from '@/lib/api';
 import { notFound } from 'next/navigation';
@@ -10,7 +9,7 @@ import Link from 'next/link';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Entry') });
 export default async function EntryPage({ params }: { params: Promise<{ id: string }> }) {
   const { tr, day, partyLabel } = await ui();
-  await requireUser(OFFICE);
+  await requireUser(['ceo', 'manager', 'accountant']);
   const id = (await params).id;
   if (!/^\d{1,10}$/.test(id)) notFound();
   const [{ entry: e, lock }, options] = await Promise.all([get<{ entry: Entry; lock: string | null }>(`entries/${id}`), getFormData()]);

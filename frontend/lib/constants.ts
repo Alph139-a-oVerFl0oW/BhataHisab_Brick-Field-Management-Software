@@ -1,9 +1,5 @@
 export type Kind = 'in' | 'out';
 export type Role = 'ceo' | 'manager' | 'accountant' | 'employee';
-/** Everyone who works with money. Employees only record field work. */
-export const OFFICE: Role[] = ['ceo', 'manager', 'accountant'];
-/** Who sees owner money and profit. */
-export const PROFIT: Role[] = ['ceo', 'accountant'];
 
 export const PARTY_TYPES = {
   majee: 'Majee',

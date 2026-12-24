@@ -10,7 +10,7 @@ export const generateMetadata = async () => ({ title: (await ui()).tr('Deliverie
 type Wait = { id: number; no: string; date: string; area: string | null; address: string | null; customer: string; phone: string | null; left: { type: string; qty: number }[] };
 export default async function Deliveries() {
   const { tr, num, day } = await ui();
-  const office = (await requireUser()).role !== 'employee';
+  const office = (await requireUser('deliveries')).role !== 'employee';
   const { waiting, rows } = await get<{ waiting: Wait[]; rows: DeliveryRow[] }>('deliveries');
   const list = (x: { type: string; qty: number }[]) => x.map((i) => `${tr(i.type)}: ${num(i.qty)}`).join(', ');
   const no = (id: number, n: string) => (office ? <Link href={`/sales/${id}`}>{n}</Link> : n);

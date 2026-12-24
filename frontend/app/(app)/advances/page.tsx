@@ -1,4 +1,3 @@
-import { PROFIT } from '@/lib/constants';
 import { ui } from '@/lib/ui';
 import Link from 'next/link';
 import { get, getFormData, requireUser, type Entry } from '@/lib/api';
@@ -8,7 +7,7 @@ import { EntryForm } from '@/components/EntryForm';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Season advances') });
 export default async function Advances() {
   const { tr, num, tk, day } = await ui();
-  const user = await requireUser(PROFIT), edit = user.role !== 'employee';
+  const user = await requireUser('advances'), edit = user.role !== 'employee';
   const [{ rows }, options] = await Promise.all([get<{ rows: Entry[] }>('advances'), getFormData()]);
   return (
     <div className="stack">

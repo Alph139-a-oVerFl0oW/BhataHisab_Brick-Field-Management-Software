@@ -19,62 +19,61 @@ Route::post('deploy/migrate', [AuthController::class, 'migrate']);
 Route::post('login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Everyone, employees included. These answers hold no money for employees.
+    // Everyone who is signed in
     Route::post('logout', [AuthController::class, 'logout']);
     Route::post('me/password', [UserController::class, 'ownPassword'])->middleware('throttle:10,1');
     Route::get('me', [AuthController::class, 'me']);
     Route::get('options', [SettingsController::class, 'options']);
     Route::get('overview', [ReportController::class, 'overview']);
-    Route::get('production', [WorkController::class, 'production']);
-    Route::post('production', [WorkController::class, 'saveProduction']);
-    Route::get('labour', [WorkController::class, 'labour']);
-    Route::post('headcounts', [WorkController::class, 'saveHeadcount']);
-    Route::get('rounds', [FieldController::class, 'rounds']);
-    Route::get('deliveries', [FieldController::class, 'index']);
-    Route::post('deliveries', [FieldController::class, 'saveDelivery']);
-    Route::get('materials', [FieldController::class, 'materials']);
-    Route::post('materials/move', [FieldController::class, 'saveMove']);
+    Route::post('me', [UserController::class, 'ownProfile'])->middleware('throttle:20,1');
 
-    // The office: CEO, manager and accountant
+    // Pages, for the people the CEO gave them to. Everyone may add field work here.
+    Route::get('production', [WorkController::class, 'production'])->middleware('access:production');
+    Route::post('production', [WorkController::class, 'saveProduction'])->middleware('access:production');
+    Route::get('labour', [WorkController::class, 'labour'])->middleware('access:labour');
+    Route::post('headcounts', [WorkController::class, 'saveHeadcount'])->middleware('access:labour');
+    Route::get('rounds', [FieldController::class, 'rounds'])->middleware('access:rounds');
+    Route::get('deliveries', [FieldController::class, 'index'])->middleware('access:deliveries');
+    Route::post('deliveries', [FieldController::class, 'saveDelivery'])->middleware('access:deliveries');
+    Route::get('materials', [FieldController::class, 'materials'])->middleware('access:materials');
+    Route::post('materials/move', [FieldController::class, 'saveMove'])->middleware('access:materials');
+    Route::get('reports', [ReportController::class, 'reports'])->middleware('access:reports');
+    Route::get('export', [ReportController::class, 'export'])->middleware('access:reports');
+    Route::get('activity', [ReportController::class, 'activity'])->middleware('access:activity');
+    Route::get('areas', [MoneyController::class, 'areas'])->middleware('access:areas');
+    Route::get('dues', [MoneyController::class, 'dues'])->middleware('access:dues');
+    Route::get('cashbook', [CashController::class, 'day'])->middleware('access:cash');
+    Route::get('cashbook/month', [CashController::class, 'month'])->middleware('access:cash');
+    Route::get('loans', [CashController::class, 'loans'])->middleware('access:loans');
+    Route::get('sales', [SaleController::class, 'index'])->middleware('access:sales');
+    Route::get('sales/next', [SaleController::class, 'next'])->middleware('access:sales');
+    Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id')->middleware('access:sales');
+    Route::get('parties', [PeopleController::class, 'index'])->middleware('access:people');
+    Route::get('parties/{id}', [PeopleController::class, 'show'])->whereNumber('id')->middleware('access:people');
+    Route::get('purchases', [WorkController::class, 'purchases'])->middleware('access:purchases');
+    Route::get('profit', [MoneyController::class, 'profit'])->middleware('access:profit');
+    Route::get('advances', [CashController::class, 'advances'])->middleware('access:advances');
+
+    // Writing and correcting: CEO, manager and accountant. Employees only look at these pages.
     Route::middleware('role:ceo,manager,accountant')->group(function () {
-        Route::get('reports', [ReportController::class, 'reports']);
-        Route::get('export', [ReportController::class, 'export']);
-        Route::get('activity', [ReportController::class, 'activity']);
-        Route::get('areas', [MoneyController::class, 'areas']);
-        Route::get('dues', [MoneyController::class, 'dues']);
-        Route::post('dues/sms', [MoneyController::class, 'sms']);
-        Route::get('cashbook', [CashController::class, 'day']);
-        Route::get('cashbook/month', [CashController::class, 'month']);
-        Route::get('entries/{id}', [CashController::class, 'show'])->whereNumber('id');
-        Route::post('entries', [CashController::class, 'save']);
-        Route::post('entries/delete', [CashController::class, 'delete']);
-        Route::post('days/close', [CashController::class, 'close']);
-        Route::get('loans', [CashController::class, 'loans']);
-        Route::get('sales', [SaleController::class, 'index']);
-        Route::get('sales/next', [SaleController::class, 'next']);
-        Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id');
-        Route::post('sales', [SaleController::class, 'save']);
-        Route::post('sales/delete', [SaleController::class, 'delete']);
-        Route::get('parties', [PeopleController::class, 'index']);
-        Route::get('parties/{id}', [PeopleController::class, 'show'])->whereNumber('id');
-        Route::post('parties', [PeopleController::class, 'save']);
-        Route::post('parties/delete', [PeopleController::class, 'delete']);
-        Route::get('purchases', [WorkController::class, 'purchases']);
-        Route::post('bills', [WorkController::class, 'saveBill']);
-        Route::post('bills/delete', [WorkController::class, 'deleteBill']);
-        Route::post('production/delete', [WorkController::class, 'deleteProduction']);
-        Route::post('headcounts/delete', [WorkController::class, 'deleteHeadcount']);
-        Route::post('rounds', [FieldController::class, 'saveRound']);
-        Route::post('rounds/delete', [FieldController::class, 'deleteRound']);
-        Route::post('deliveries/delete', [FieldController::class, 'deleteDelivery']);
-        Route::post('materials', [FieldController::class, 'saveMaterial']);
-        Route::post('materials/move/delete', [FieldController::class, 'deleteMove']);
-    });
-
-    // Owner money and profit: CEO and accountant
-    Route::middleware('role:ceo,accountant')->group(function () {
-        Route::get('profit', [MoneyController::class, 'profit']);
-        Route::get('advances', [CashController::class, 'advances']);
+        Route::post('dues/sms', [MoneyController::class, 'sms'])->middleware('access:dues');
+        Route::get('entries/{id}', [CashController::class, 'show'])->whereNumber('id')->middleware('access:cash,people,loans,advances,sales');
+        Route::post('entries', [CashController::class, 'save'])->middleware('access:cash,sales,people,loans,advances,labour,purchases');
+        Route::post('entries/delete', [CashController::class, 'delete'])->middleware('access:cash,sales,people,loans,advances,labour,purchases');
+        Route::post('days/close', [CashController::class, 'close'])->middleware('access:cash');
+        Route::post('sales', [SaleController::class, 'save'])->middleware('access:sales');
+        Route::post('sales/delete', [SaleController::class, 'delete'])->middleware('access:sales');
+        Route::post('parties', [PeopleController::class, 'save'])->middleware('access:people');
+        Route::post('parties/delete', [PeopleController::class, 'delete'])->middleware('access:people');
+        Route::post('bills', [WorkController::class, 'saveBill'])->middleware('access:purchases,people,labour');
+        Route::post('bills/delete', [WorkController::class, 'deleteBill'])->middleware('access:purchases,people,labour');
+        Route::post('production/delete', [WorkController::class, 'deleteProduction'])->middleware('access:production');
+        Route::post('headcounts/delete', [WorkController::class, 'deleteHeadcount'])->middleware('access:labour');
+        Route::post('rounds', [FieldController::class, 'saveRound'])->middleware('access:rounds');
+        Route::post('rounds/delete', [FieldController::class, 'deleteRound'])->middleware('access:rounds');
+        Route::post('deliveries/delete', [FieldController::class, 'deleteDelivery'])->middleware('access:deliveries');
+        Route::post('materials', [FieldController::class, 'saveMaterial'])->middleware('access:materials');
+        Route::post('materials/move/delete', [FieldController::class, 'deleteMove'])->middleware('access:materials');
     });
 
     Route::middleware('role:ceo')->group(function () {

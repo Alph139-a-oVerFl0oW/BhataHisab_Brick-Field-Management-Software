@@ -10,7 +10,7 @@ type Material = { id: number; name: string; unit: string; category: string; low_
 const KINDS = { used: 'Used', lost: 'Lost or spoiled', added: 'Added without a purchase', counted: 'Stock counted: this is what is left' } as const;
 export default async function Materials() {
   const { tr, qty, day } = await ui();
-  const office = (await requireUser()).role !== 'employee';
+  const office = (await requireUser('materials')).role !== 'employee';
   const [{ materials, rows, rounds }, options] = await Promise.all([get<{ materials: Material[]; rounds: { id: number; name: string }[]; rows: { id: number; date: string; kind: keyof typeof KINDS; qty: number; note: string | null; name: string; unit: string; round: string | null }[] }>('materials'), getFormData()]);
   return (
     <div className="stack"><div className="head"><div><h1>{tr('Raw materials')}</h1><p>{tr('Purchases with a quantity add to stock by themselves. Record what is used each day.')}</p></div></div>

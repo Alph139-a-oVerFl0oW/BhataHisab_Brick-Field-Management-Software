@@ -1,7 +1,7 @@
 import { ui } from '@/lib/ui';
 import { get, requireUser } from '@/lib/api';
 import Link from 'next/link';
-import { OFFICE, PARTY_TYPES, type PartyType } from '@/lib/constants';
+import { PARTY_TYPES, type PartyType } from '@/lib/constants';
 import { ActionForm } from '@/components/ActionForm';
 import { saveParty } from '@/app/actions';
 import { PartyFields } from '@/components/PartyFields';
@@ -10,7 +10,7 @@ import { Balance } from '@/components/Balance';
 export const generateMetadata = async () => ({ title: (await ui()).tr('People & ledgers') });
 export default async function Parties({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const { tr, num } = await ui();
-  const user = await requireUser(OFFICE);
+  const user = await requireUser('people');
   const { type } = await searchParams;
   const t = type && type in PARTY_TYPES ? (type as PartyType) : null;
   const { rows } = await get<{ rows: { id: number; name: string; type: PartyType; place: string | null; phone: string | null; active: boolean; paid: number; got: number; billed: number; sold: number; prev: number }[] }>('parties', { type: t ?? undefined });

@@ -1,12 +1,11 @@
 import { ui } from '@/lib/ui';
 import { get, getSeason, requireUser } from '@/lib/api';
-import { OFFICE } from '@/lib/constants';
 import { PrintButton } from '@/components/Print';
 
 export const generateMetadata = async () => ({ title: (await ui()).tr('Sales by area') });
 export default async function Areas() {
   const { tr, num, tk } = await ui();
-  await requireUser(OFFICE);
+  await requireUser('areas');
   const [{ rows }, { season }] = await Promise.all([get<{ rows: { area: string; n: number; bricks: number; total: number; paid: number }[] }>('areas'), getSeason()]);
   const s = (k: 'n' | 'bricks' | 'total' | 'paid') => rows.reduce((a, r) => a + r[k], 0);
   return (

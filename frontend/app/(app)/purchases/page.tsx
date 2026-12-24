@@ -1,4 +1,3 @@
-import { OFFICE } from '@/lib/constants';
 import { ui } from '@/lib/ui';
 import { get, getFormData, requireUser } from '@/lib/api';
 import Link from 'next/link';
@@ -10,7 +9,7 @@ import { deleteBill } from '@/app/actions';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Coal & purchases') });
 export default async function Purchases() {
   const { tr, num, qty, tk, day } = await ui();
-  const user = await requireUser(OFFICE), edit = user.role !== 'employee';
+  const user = await requireUser('purchases'), edit = user.role !== 'employee';
   const [{ rows, spend }, options] = await Promise.all([
     get<{ rows: { id: number; date: string; category: string; cname: string; party_id: number | null; party: string | null; description: string; qty: number | null; unit: string | null; rate: number | null; amount: number; transport: number | null; market: string | null }[]; spend: { cid: string; name: string; v: number }[] }>('purchases'), getFormData(),
   ]);

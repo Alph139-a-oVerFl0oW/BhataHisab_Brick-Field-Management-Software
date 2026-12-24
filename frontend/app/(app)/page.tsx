@@ -1,14 +1,16 @@
 import { ui } from '@/lib/ui';
 import { get, requireUser, type Stock } from '@/lib/api';
 import Link from 'next/link';
+import type { Page } from '@/lib/access';
 import { DayChart } from '@/components/DayChart';
 
-type Overview = { today: string; last: string | null; month: string; inHand: number; in: number; out: number; dues: number; loans: number; cost: number | null; owner: number | null; stock: Stock; byDay: { date: string; spent: number }[]; byCat: { cid: string; name: string; v: number }[] };
+type Overview = { today: string; last: string | null; month: string; inHand: number; in: number; out: number; dues: number | null; loans: number | null; cost: number | null; owner: number | null; stock: Stock; byDay: { date: string; spent: number }[]; byCat: { cid: string; name: string; v: number }[] };
 export default async function OverviewPage() {
   const { tr, num, tk, day, monthName } = await ui();
   const user = await requireUser();
   const v = await get<Overview>('overview');
-  if (user.role === 'employee') return <FieldHome today={v.today} stock={v.stock} />;
+  const can = (p: Page) => user.access.includes(p), office = user.role !== 'employee';
+  if (!office || !can('cash')) return <FieldHome today={v.today} stock={v.stock} pages={user.access} office={office} />;
   if (!v.last) return <Empty role={user.role} />;
   const { today, last, month, inHand, stock, byDay, byCat } = v;
   const top = Math.max(1, stock.raw, stock.kiln, stock.ready, stock.delivered);
@@ -16,13 +18,13 @@ export default async function OverviewPage() {
   return (
     <div className="stack">
       <div className="head"><div><h1>{day(today, true)}</h1><p>{last === today ? tr('Today’s cash book has entries.') : tr('Last entry in the cash book: {d}.', { d: day(last) })}</p></div>
-        <div className="row"><Link className="btn" href="/cashbook">{tr('Open today’s cash book')}</Link><Link className="btn quiet" href="/sales/new">{tr('New brick sale')}</Link></div></div>
+        <div className="row"><Link className="btn" href="/cashbook">{tr('Open today’s cash book')}</Link>{can('sales') && <Link className="btn quiet" href="/sales/new">{tr('New brick sale')}</Link>}</div></div>
       <dl className="figures">
         <div><dt>{tr('Cash in hand')}</dt><dd>{tk(inHand)}</dd></div>
         <div><dt>{tr('Received today')}</dt><dd>{tk(v.in)}</dd></div>
         <div><dt>{tr('Spent today')}</dt><dd>{tk(v.out)}</dd></div>
-        <div><dt><Link href="/dues">{tr('Customers owe')}</Link></dt><dd>{tk(v.dues)}</dd></div>
-        <div><dt><Link href="/loans">{tr('Loans to repay')}</Link></dt><dd>{tk(v.loans)}</dd></div>
+        {v.dues != null && <div><dt><Link href="/dues">{tr('Customers owe')}</Link></dt><dd>{tk(v.dues)}</dd></div>}
+        {v.loans != null && <div><dt><Link href="/loans">{tr('Loans to repay')}</Link></dt><dd>{tk(v.loans)}</dd></div>}
       </dl>
       <section className="sheet"><h2>{tr('Bricks')}</h2>
         <div className="stages">{stages.map(([k, n, hint], i) => (
@@ -33,18 +35,18 @@ export default async function OverviewPage() {
       <div className="two">
         <section className="sheet"><h2>{tr('Spent each day')}</h2><p className="muted small">{tr('14 days up to {d}', { d: day(last) })}</p><DayChart data={byDay} /></section>
         <section className="sheet"><h2>{tr('Where money went in {m}', { m: monthName(month) })}</h2><div className="hbars">{byCat.map((c) => [
-          <Link key={c.cid} href={`/reports?from=${month}-01&category=${c.cid}`}>{tr(c.name)}</Link>, <div key={`${c.cid}b`}><div className="bar" style={{ width: `${(c.v / byCat[0].v) * 100}%` }} /></div>, <span key={`${c.cid}v`} className="num">{tk(c.v)}</span>])}</div></section>
+          can('reports') ? <Link key={c.cid} href={`/reports?from=${month}-01&category=${c.cid}`}>{tr(c.name)}</Link> : <span key={c.cid}>{tr(c.name)}</span>, <div key={`${c.cid}b`}><div className="bar" style={{ width: `${(c.v / byCat[0].v) * 100}%` }} /></div>, <span key={`${c.cid}v`} className="num">{tk(c.v)}</span>])}</div></section>
       </div>
       {v.cost != null && <dl className="figures"><div><dt>{tr('Owner money put in this season')}</dt><dd>{tk(v.owner)}</dd></div><div><dt>{tr('Total cost this season')}</dt><dd>{tk(v.cost)}</dd></div><div><dt><Link href="/profit">{tr('Profit & loss')}</Link></dt><dd><Link href="/profit" style={{ fontSize: 17 }}>{tr('Open report')}</Link></dd></div></dl>}
     </div>
   );
 }
-async function FieldHome({ today, stock }: { today: string; stock: Stock }) {
+async function FieldHome({ today, stock, pages, office }: { today: string; stock: Stock; pages: Page[]; office: boolean }) {
   const { tr, num, day } = await ui();
   return (
     <div className="stack"><h1>{day(today, true)}</h1>
       <dl className="figures"><div><dt>{tr('Raw bricks')}</dt><dd>{num(stock.raw)}</dd></div><div><dt>{tr('In the kiln')}</dt><dd>{num(stock.kiln)}</dd></div><div><dt>{tr('Finished bricks in the field')}</dt><dd>{num(stock.ready)}</dd></div><div><dt>{tr('Waiting for delivery')}</dt><dd>{num(stock.waiting)}</dd></div></dl>
-      <div className="row"><Link className="btn" href="/production">{tr('Add production')}</Link><Link className="btn" href="/deliveries">{tr('Add a delivery')}</Link><Link className="btn quiet" href="/materials">{tr('Raw materials')}</Link><Link className="btn quiet" href="/labour">{tr('Count a team')}</Link></div></div>
+      <div className="row">{pages.includes('production') && <Link className="btn" href="/production">{tr('Add production')}</Link>}{pages.includes('deliveries') && <Link className="btn" href="/deliveries">{tr('Add a delivery')}</Link>}{office && pages.includes('sales') && <Link className="btn" href="/sales/new">{tr('New brick sale')}</Link>}{pages.includes('materials') && <Link className="btn quiet" href="/materials">{tr('Raw materials')}</Link>}{pages.includes('labour') && <Link className="btn quiet" href="/labour">{tr('Count a team')}</Link>}</div></div>
   );
 }
 async function Empty({ role }: { role: string }) {

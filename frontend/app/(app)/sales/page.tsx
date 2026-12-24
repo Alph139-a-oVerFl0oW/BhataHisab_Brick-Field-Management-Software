@@ -1,4 +1,3 @@
-import { OFFICE } from '@/lib/constants';
 import { ui } from '@/lib/ui';
 import { get, requireUser } from '@/lib/api';
 import Link from 'next/link';
@@ -6,7 +5,7 @@ import Link from 'next/link';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Brick sales') });
 export default async function Sales({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const { tr, num, day } = await ui();
-  const user = await requireUser(OFFICE);
+  const user = await requireUser('sales');
   const due = (await searchParams).show === 'due';
   const { rows: every, from, to } = await get<{ rows: { id: number; no: string; date: string; customer: string; phone: string | null; area: string | null; delivered: number; qty: number | null; total: number; paid: number }[]; from: string; to: string }>('sales');
   const all = every.filter((r) => r.date >= from && r.date <= to);

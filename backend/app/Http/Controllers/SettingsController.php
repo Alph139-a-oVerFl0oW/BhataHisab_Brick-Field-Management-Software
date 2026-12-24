@@ -20,7 +20,7 @@ class SettingsController extends Controller
             'areas' => DB::table('sales')->whereNotNull('area')->distinct()->orderBy('area')->pluck('area'),
             'categories' => DB::table('categories')->where('active', true)->orderBy('kind')->orderBy('sort')->get(['id', 'name', 'kind', 'party_type']),
             'parties' => DB::table('parties')->where('active', true)->orderBy('name')->get(['id', 'name', 'type', 'place', 'phone']),
-            'openSales' => auth()->user()->role === 'employee' ? [] : array_values(array_filter($sales, fn ($s) => $s['due'] > 0)),
+            'openSales' => auth()->user()->role === 'employee' || ! auth()->user()->opens('cash', 'sales') ? [] : array_values(array_filter($sales, fn ($s) => $s['due'] > 0)),
         ];
     }
 
