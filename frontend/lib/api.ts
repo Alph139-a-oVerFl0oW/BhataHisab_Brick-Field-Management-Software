@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { ui } from './ui';
 import type { Kind, PartyType, Role } from './constants';
+import { USUAL, type Page } from './access';
 
 /* Every call to the PHP backend goes through this file, on the server. The browser never sees the sign-in token. */
 
@@ -43,16 +44,18 @@ export async function keepSession(token: string, days: number) {
 export async function dropSession() { (await cookies()).delete(COOKIE); }
 export async function hasSession() { return Boolean((await cookies()).get(COOKIE)?.value); }
 
-export type User = { id: number; name: string; username: string; role: Role; designation: string | null; photo: string | null };
+export type User = { id: number; name: string; username: string; role: Role; designation: string | null; photo: string | null; phone: string | null; access: Page[] };
 export type Settings = { company: string; address: string; phone: string; brickTypes: string[]; smsTemplate: string };
 export type Season = { id: number; name: string; from: string; to: string };
 const me = cache(() => get<{ user: User; settings: Settings; season: Season; seasons: { id: number; name: string }[]; covered: boolean }>('me'));
 export const getSeason = async () => { const { season, seasons, covered } = await me(); return { season, seasons, covered }; };
 export const getSettings = async () => (await me()).settings;
-export async function requireUser(roles?: Role[]): Promise<User> {
+/** Pass a list of roles, or the page the person must have been given. */
+export async function requireUser(who?: Role[] | Page): Promise<User> {
   const { user } = await me();
-  if (roles && !roles.includes(user.role)) redirect('/');
-  return user;
+  const access = user.access ?? USUAL[user.role];
+  if (who && !(typeof who === 'string' ? access.includes(who) : who.includes(user.role))) redirect('/');
+  return { ...user, access };
 }
 
 export type FormOptions = {

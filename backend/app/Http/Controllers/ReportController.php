@@ -14,10 +14,11 @@ class ReportController extends Controller
     {
         $today = today()->toDateString();
         [$a, $b] = Khata::span();
-        if ($r->user()->role === 'employee') {
-            return ['today' => $today, 'stock' => Khata::stock()]; // no money for employees
+        $u = $r->user();
+        if ($u->role === 'employee' || ! $u->opens('cash')) {
+            return ['today' => $today, 'stock' => Khata::stock()]; // no money for people without the cash book
         }
-        $all = in_array($r->user()->role, ['ceo', 'accountant'], true);
+        $all = $u->opens('profit');
         $skip = config('brickfield.non_cost');
         $marks = Khata::marks($skip);
         $last = Khata::one("select max(date) as d from entries where account='cash' and date <= ? and date between ? and ?", [$today, $a, $b])['d'] ?? null;
@@ -35,8 +36,8 @@ class ReportController extends Controller
         $t = Khata::one("select coalesce(sum(case when kind='in' then amount else 0 end),0) as i, coalesce(sum(case when kind='out' then amount else 0 end),0) as o from entries where account='cash' and date = ?", [$today]);
         return [
             'today' => $today, 'last' => $last, 'month' => $month, 'inHand' => Khata::opening(date('Y-m-d', strtotime("$today +1 day"))), 'in' => $t['i'], 'out' => $t['o'], 'stock' => Khata::stock(),
-            'dues' => Khata::value('select sum(greatest(due,0)) as v from (select s.total - '.Khata::SALE_PAID.' as due from sales s) x'),
-            'loans' => Khata::value("select sum(case when category='loan_in' then amount when category='loan_out' then -amount else 0 end) as v from entries"),
+            'dues' => ! $u->opens('dues') ? null : Khata::value('select sum(greatest(due,0)) as v from (select s.total - '.Khata::SALE_PAID.' as due from sales s) x'),
+            'loans' => ! $u->opens('loans') ? null : Khata::value("select sum(case when category='loan_in' then amount when category='loan_out' then -amount else 0 end) as v from entries"),
             'cost' => $all ? Khata::value("select sum(amount) as v from entries where kind='out' and category not in ($marks) and date between ? and ?", [...$skip, $a, $b]) : null,
             'owner' => $all ? Khata::value("select sum(amount) as v from entries where (category='owner' or account='direct') and date between ? and ?", [$a, $b]) : null,
             'byDay' => $byDay,

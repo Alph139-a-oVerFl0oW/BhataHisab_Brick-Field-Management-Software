@@ -9,7 +9,7 @@ import { deleteProduction, saveProduction } from '@/app/actions';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Production & stock') });
 export default async function Production() {
   const { tr, num, day } = await ui();
-  const user = await requireUser(), office = user.role !== 'employee', edit = true;
+  const user = await requireUser('production'), office = user.role !== 'employee', edit = true;
   const [{ stock, rows, weeks, rounds }, co, options] = await Promise.all([
     get<{ stock: Stock; rows: { id: number; date: string; stage: Stage; qty: number; brick_type: string | null; party: string | null; round: string | null; note: string | null }[]; rounds: { id: number; name: string }[]; weeks: { w: string; made: number; loaded: number; burned: number; unloaded: number; lost: number }[] }>('production'), getSettings(), getFormData(),
   ]);

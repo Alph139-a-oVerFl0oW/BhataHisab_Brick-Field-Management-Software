@@ -1,19 +1,20 @@
 'use client';
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useUi } from './UiProvider';
 import { ActionForm } from './ActionForm';
 import { Avatar } from './Avatar';
+import { Photo } from './Photo';
 import { deleteShift, deleteUser, saveCredentials, saveShift, saveUser } from '@/app/actions';
 import type { Role } from '@/lib/constants';
+import { PAGES, PAGE_GROUPS, USUAL, type Page } from '@/lib/access';
 
-export type Person = { id: number; name: string; username: string; role: Role; active: boolean; designation: string | null; phone: string | null; joined_on: string | null; shift_id: number | null; weekends: string; photo: string | null };
+export type Person = { id: number; name: string; username: string; role: Role; active: boolean; designation: string | null; phone: string | null; joined_on: string | null; shift_id: number | null; weekends: string; photo: string | null; access?: Page[]; custom?: boolean };
 export type Shift = { id: number; name: string; start_time: string; end_time: string };
 type Open = { kind: 'user' | 'login'; user?: Person } | { kind: 'shift'; shift?: Shift } | null;
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ROLES: [Role, string][] = [
-  ['employee', 'Employee: production, deliveries and stock only'], ['accountant', 'Accountant: all accounts and profit'],
-  ['manager', 'Manager: daily work and money, not owner money or profit'],
+  ['manager', 'Manager: daily work and money'], ['accountant', 'Accountant: all accounts and profit'], ['employee', 'Employee: field work only'],
 ];
 
 export function UserBoard({ users, shifts, me }: { users: Person[]; shifts: Shift[]; me: number }) {
@@ -26,7 +27,7 @@ export function UserBoard({ users, shifts, me }: { users: Person[]; shifts: Shif
   const off = (w: string) => w.split(',').filter(Boolean).map((d) => tr(DAYS[Number(d)])).join(', ') || tr('None');
   return (
     <div className="stack">
-      <div className="head"><div><h1>{tr('Users & shifts')}</h1><p>{tr('Create sign-in accounts for your team and choose what each person can do.')}</p></div>
+      <div className="head"><div><h1>{tr('Users & access')}</h1><p>{tr('Create accounts for your team, give each person a role, and choose which pages they can open.')}</p></div>
         <button className="btn" onClick={() => show({ kind: 'user' })}>{tr('Create new user')}</button></div>
       <p role="status" className="msg ok" hidden={!note}>{note}</p>
       <section className="sheet">
@@ -37,11 +38,11 @@ export function UserBoard({ users, shifts, me }: { users: Person[]; shifts: Shif
             <li key={u.id} className={u.active ? '' : 'off'}>
               <Avatar name={u.name} photo={u.photo} size={48} />
               <div className="who"><b>{u.name}</b>{u.id === me && ` (${tr('you')})`}<span>{u.designation || tr('No designation')}</span></div>
-              <div><span className={`role ${u.role}`}>{tr(u.role)}</span>{!u.active && <span className="role gone">{tr('access off')}</span>}</div>
+              <div><span className={`role ${u.role}`}>{tr(u.role)}</span>{!u.active && <span className="role gone">{tr('access off')}</span>}<span className="sub">{u.role === 'ceo' ? tr('Opens everything') : tr('Opens {n} of {all} pages', { n: num((u.access ?? USUAL[u.role]).length), all: num(PAGES.length) })}</span></div>
               <div className="detail"><span>{u.username}</span>{u.phone && <a href={`tel:${u.phone}`}>{u.phone}</a>}</div>
               <div className="detail"><span>{shift ? tr(shift.name) : tr('No shift')}</span><span className="muted">{tr('Weekly off')}: {off(u.weekends)}</span></div>
               <div className="do">
-                <button className="btn quiet" onClick={() => show({ kind: 'user', user: u })}>{tr('Edit')}</button>
+                <button className="btn quiet" onClick={() => show({ kind: 'user', user: u })}>{u.role === 'ceo' ? tr('Edit') : tr('Edit & access')}</button>
                 <button className="btn quiet" onClick={() => show({ kind: 'login', user: u })}>{tr('Sign-in details')}</button>
                 {u.id !== me && <ActionForm action={deleteUser} submit={tr('Remove')} link onDone={done} confirm={tr('Remove {name}? They can’t sign in any more. Everything they recorded stays.', { name: u.name })}><input type="hidden" name="id" value={u.id} /></ActionForm>}
               </div>
@@ -69,15 +70,22 @@ export function UserBoard({ users, shifts, me }: { users: Person[]; shifts: Shif
 function UserForm({ user, shifts, me, done }: { user?: Person; shifts: Shift[]; me: number; done: (m?: string) => void }) {
   const { tr } = useUi();
   const off = user ? user.weekends.split(',') : ['5'];
+  const [role, setRole] = useState<Role>(user?.role ?? 'employee'), [pages, setPages] = useState<Page[]>(user?.access ?? USUAL[user?.role ?? 'employee']);
   return (
     <ActionForm action={saveUser} submit={user ? tr('Save changes') : tr('Create user')} keep onDone={done}>
       {user && <input type="hidden" name="id" value={user.id} />}
       <div className="fields">
-        <Photo user={user} />
+        <Photo name={user?.name} value={user?.photo} />
         <label>{tr('Full name')}<input name="name" required maxLength={120} defaultValue={user?.name} /></label>
         <label>{tr('Phone')}<input name="phone" type="tel" maxLength={30} defaultValue={user?.phone ?? ''} /></label>
         {!user && <><label className="wide">{tr('Username or email')}<input name="username" required autoCapitalize="none" autoComplete="off" maxLength={80} /></label><Password label={tr('Password')} hint={tr('8 characters or more')} required /></>}
-        <label className="wide">{tr('Role')}{user?.role === 'ceo' ? <><input type="hidden" name="role" value="ceo" /><input disabled value={tr('CEO: everything')} /></> : <select name="role" defaultValue={user?.role ?? 'employee'}>{ROLES.map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}</select>}</label>
+        {user?.role === 'ceo' ? <label className="wide">{tr('Role')}<input type="hidden" name="role" value="ceo" /><input disabled value={tr('CEO: everything')} /></label> : <>
+          <label className="wide">{tr('Role')}<select name="role" value={role} onChange={(e) => { const r = e.target.value as Role; setRole(r); setPages(USUAL[r]); }}>{ROLES.map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}</select></label>
+          <fieldset className="wide access"><legend>{tr('Pages this person can open')}</legend>
+            <p className="muted small">{role === 'employee' ? tr('Employees can write production, deliveries, materials and team counts. Any other page you tick, they can only look at.') : tr('They can write and correct on every page you tick.')}</p>
+            {PAGE_GROUPS.map(([g, list]) => <div key={g}><span className="group">{tr(g)}</span><div className="days">{list.map(([k, v]) => <label key={k}><input type="checkbox" name="item_access" value={k} checked={pages.includes(k)} onChange={(e) => setPages(e.target.checked ? [...pages, k] : pages.filter((p) => p !== k))} /><span>{tr(v)}</span></label>)}</div></div>)}
+            <div className="row small"><button type="button" className="link plain" onClick={() => setPages(USUAL[role])}>{tr('Usual pages for this role')}</button><button type="button" className="link plain" onClick={() => setPages(PAGES)}>{tr('Tick all')}</button><button type="button" className="link plain" onClick={() => setPages([])}>{tr('Untick all')}</button></div>
+          </fieldset></>}
         <label>{tr('Designation')}<input name="designation" maxLength={120} defaultValue={user?.designation ?? ''} /></label>
         <label>{tr('Joined on')}<input type="date" name="joined_on" defaultValue={user?.joined_on ?? ''} /></label>
         <label className={user && user.id !== me ? undefined : 'wide'}>{tr('Shift')}<select name="shift_id" defaultValue={user?.shift_id ?? ''}><option value="">{tr('No shift')}</option>{shifts.map((s) => <option key={s.id} value={s.id}>{tr(s.name)}</option>)}</select></label>
@@ -94,31 +102,6 @@ function Password({ label, hint, required }: { label: string; hint: string; requ
   const [v, setV] = useState('');
   const make = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(12)); setV([...r].map((n) => a[n % a.length]).join('').replace(/(.{4})(.{4})/, '$1-$2-')); };
   return <div className="wide pass"><label>{label}{' '}<span className="hint">{hint}</span><input name="password" value={v} onChange={(e) => setV(e.target.value)} minLength={8} maxLength={72} required={required} autoComplete="off" autoCapitalize="none" spellCheck={false} /></label><button type="button" className="btn quiet" onClick={make}>{tr('Make one')}</button></div>;
-}
-
-/** The photo is cut square and made small on this device before it is sent. */
-function Photo({ user }: { user?: Person }) {
-  const { tr } = useUi();
-  const [photo, setPhoto] = useState(user?.photo ?? ''), [sent, setSent] = useState(''), [bad, setBad] = useState(false);
-  const pick = async (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    try {
-      const img = await createImageBitmap(f), side = Math.min(img.width, img.height), c = document.createElement('canvas');
-      c.width = c.height = 160;
-      const g = c.getContext('2d')!;
-      g.fillStyle = '#fff'; g.fillRect(0, 0, 160, 160);
-      g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
-      const url = c.toDataURL('image/jpeg', 0.8);
-      setPhoto(url); setSent(url); setBad(false);
-    } catch { setBad(true); }
-  };
-  return (
-    <div className="wide row"><Avatar name={user?.name || '+'} photo={photo || null} size={64} /><input type="hidden" name="photo" value={sent} />
-      <label style={{ flex: 1 }}>{tr('Photo')}{' '}<span className="hint">{tr('if any')}</span><input type="file" accept="image/*" onChange={pick} /></label>
-      {photo && <button type="button" className="link" onClick={() => { setPhoto(''); setSent('none'); }}>{tr('Remove photo')}</button>}
-      {bad && <span className="msg err">{tr('This photo could not be used. Choose another one.')}</span>}</div>
-  );
 }
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {

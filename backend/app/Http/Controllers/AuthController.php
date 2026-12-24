@@ -20,7 +20,7 @@ class AuthController extends Controller
 
     public function status()
     {
-        return ['ready' => Schema::hasTable('users') && User::exists()];
+        return ['ready' => Schema::hasTable('users') && User::exists(), 'version' => config('brickfield.version')];
     }
 
     /** Creates the tables and the owner account. Works once. */
@@ -79,7 +79,7 @@ class AuthController extends Controller
 
     public function me(Request $r)
     {
-        return ['user' => $r->user()->only('id', 'name', 'username', 'role', 'designation', 'photo'), 'settings' => Khata::settings(), 'season' => Khata::season(),
+        return ['user' => $r->user()->only('id', 'name', 'username', 'role', 'designation', 'photo', 'phone') + ['access' => $r->user()->pages()], 'settings' => Khata::settings(), 'season' => Khata::season(),
             'seasons' => DB::table('seasons')->orderByDesc('start_date')->get(['id', 'name']), 'covered' => DB::table('seasons')->where('start_date', '<=', today()->toDateString())->where('end_date', '>=', today()->toDateString())->exists()];
     }
 

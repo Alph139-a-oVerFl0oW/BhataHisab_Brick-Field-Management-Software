@@ -148,7 +148,7 @@ details.sheet > summary { cursor: pointer; font-weight: 650; font-size: 17px; } 
 
 .profit { font-size: 34px; font-weight: 700; line-height: 1.15; }
 .low { color: var(--bad); font-weight: 650; }
-.me { display: flex; align-items: center; gap: 10px; color: var(--side-soft); text-decoration: none; margin-bottom: 6px; line-height: 1.25; } .me b { display: block; color: #fff; font-weight: 600; font-size: 15px; } .me:hover b { text-decoration: underline; }
+.me { display: flex; align-items: center; gap: 12px; color: var(--side-soft); text-decoration: none; margin: 0 16px 14px; padding: 12px 0; border-block: 1px dashed var(--side-line); line-height: 1.3; font-size: 14px; } .me i { display: block; font-style: normal; color: #fff; text-decoration: underline; margin-top: 2px; } .me > span:last-child { min-width: 0; overflow-wrap: anywhere; } .me b { display: block; color: #fff; font-weight: 600; font-size: 15px; } .me:hover b { text-decoration: underline; }
 .avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; object-fit: cover; background: var(--khata-soft); color: var(--khata); font-weight: 700; border: 1px solid var(--rule); }
 .people { list-style: none; margin: 0; padding: 0; }
 .people li { display: grid; grid-template-columns: 48px minmax(150px, 1.3fr) minmax(110px, .7fr) minmax(170px, 1.3fr) minmax(150px, 1.1fr) 262px; gap: 8px 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--rule); }
@@ -160,6 +160,7 @@ dialog .head { align-items: center; margin-bottom: 14px; } dialog { width: min(6
 .pass { display: flex; gap: 10px; align-items: end; } .pass label { flex: 1; }
 .days { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; } .days legend { font-size: 15px; font-weight: 550; margin-bottom: 6px; padding: 0; }
 .days label { position: relative; } .days input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } .days span { display: block; padding: 7px 12px; border: 1px solid var(--field); border-radius: 3px; font-weight: 500; } .days input:checked + span { background: var(--btn); border-color: var(--btn); color: #fff; } .days input:focus-visible + span { outline: 3px solid #f2b632; outline-offset: 2px; }
+.access { border: 1px solid var(--rule); border-radius: 4px; margin: 0; padding: 12px 14px 14px; min-width: 0; } .access legend { font-weight: 600; padding: 0 6px; } .access .group { display: block; font-size: 15px; font-weight: 550; margin: 12px 0 6px; } .access .row { margin-top: 14px; gap: 18px; }
 .printonly { display: none; }
 @media (max-width: 1240px) and (min-width: 861px) { .people li { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); } .people .do { grid-column: 2 / -1; } }
 @media (max-width: 1080px) { .side-form { grid-template-columns: minmax(0, 1fr); } .side-form > :last-child { order: -1; } }
@@ -188,3 +189,4 @@ dialog .head { align-items: center; margin-bottom: 14px; } dialog { width: min(6
   .printonly { display: block; } .sheet { border: 0; padding: 0; } .khata { grid-template-columns: 1fr 1fr; } .closing { background: #fff; color: #000; border: 2px solid #000; }
   .khata > section + section { border-left: 3px double var(--khata); border-top: 0; } td { padding: 3px 6px; } a { color: inherit; text-decoration: none; } tr { break-inside: avoid; }
 }
+.people .sub { display: block; }

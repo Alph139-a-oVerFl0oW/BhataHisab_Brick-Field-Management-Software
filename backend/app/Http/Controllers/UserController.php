@@ -16,8 +16,9 @@ class UserController extends Controller
     public function index()
     {
         return [
-            'users' => User::whereNull('removed_at')->orderByRaw("field(role,'ceo','manager','accountant','employee')")->orderBy('name')
-                ->get(['id', 'name', 'username', 'role', 'active', 'designation', 'phone', 'joined_on', 'shift_id', 'weekends', 'photo']),
+            'users' => User::whereNull('removed_at')->orderByRaw("field(role,'ceo','manager','accountant','employee')")->orderBy('name')->get()
+                ->map(fn (User $u) => ['access' => $u->pages(), 'custom' => $u->role !== 'ceo' && $u->access !== null] + $u->only('id', 'name', 'username', 'role', 'active', 'designation', 'phone', 'joined_on', 'shift_id', 'weekends', 'photo')),
+            'usual' => config('brickfield.access_of'),
             'shifts' => DB::table('shifts')->orderBy('start_time')->get(),
         ];
     }
@@ -36,16 +37,10 @@ class UserController extends Controller
             'name' => $in->need('name', 'a name'), 'role' => $role, 'designation' => $in->opt('designation', 120), 'phone' => $in->opt('phone', 30),
             'joined_on' => $in->str('joined_on') === '' ? null : $in->date('joined_on'), 'weekends' => implode(',', $days), 'active' => $in->str('active') !== 'no',
         ];
-        $photo = $r->input('photo');
-        if (is_string($photo) && $photo !== '') {
-            if ($photo === 'none') {
-                $row['photo'] = null;
-            } elseif (strlen($photo) < 60000 && preg_match('#^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$#', $photo)) {
-                $row['photo'] = $photo;
-            } else {
-                throw new Problem('This photo could not be used. Choose another one.');
-            }
-        }
+        // Without a list, or with the usual one, the person follows the role
+        $pages = array_values(array_intersect(config('brickfield.access'), array_filter($in->list('item_access'), 'is_string')));
+        $row['access'] = $role === 'ceo' || ! $r->has('item_access') || $pages === config('brickfield.access_of')[$role] ? null : $pages;
+        $row += self::photo($r);
         if (! $id) {
             $row += ['username' => AuthController::username($in), 'password' => AuthController::password($r)];
         }
@@ -136,6 +131,26 @@ class UserController extends Controller
         });
     }
 
+    /** Your own profile. The CEO changes everything here; other people change their phone and photo. */
+    public function ownProfile(Request $r)
+    {
+        $in = new Input($r);
+        $u = $r->user();
+        $row = ['phone' => $in->opt('phone', 30)] + self::photo($r);
+        if ($u->role === 'ceo') {
+            $row += ['name' => $in->need('name', 'a name'), 'designation' => $in->opt('designation', 120), 'username' => AuthController::username($in)];
+            $old = $r->input('current');
+            if ($row['username'] !== $u->username && (! is_string($old) || ! Hash::check($old, $u->password))) {
+                throw new Problem('To change the sign-in email or username, enter your current password.');
+            }
+        }
+        return Khata::save(function () use ($u, $row) {
+            $u->update($row);
+            Khata::log('changed', 'profile', $u->name);
+            return Khata::ok('Profile saved.');
+        });
+    }
+
     public function ownPassword(Request $r)
     {
         $u = $r->user();
@@ -147,6 +162,22 @@ class UserController extends Controller
         $u->tokens()->where('id', '!=', $u->currentAccessToken()->id)->delete();
         Khata::log('changed', 'sign-in details', $u->name);
         return Khata::ok('Password changed.');
+    }
+
+    /** A new photo, a removed one, or nothing when it stays the same. */
+    private static function photo(Request $r): array
+    {
+        $photo = $r->input('photo');
+        if (! is_string($photo) || $photo === '') {
+            return [];
+        }
+        if ($photo === 'none') {
+            return ['photo' => null];
+        }
+        if (strlen($photo) < 60000 && preg_match('#^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$#', $photo)) {
+            return ['photo' => $photo];
+        }
+        throw new Problem('This photo could not be used. Choose another one.');
     }
 
     private function user(?int $id): User

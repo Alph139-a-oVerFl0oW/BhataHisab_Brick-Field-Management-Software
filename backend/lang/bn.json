@@ -138,5 +138,7 @@
  "The current password is wrong.": "বর্তমান পাসওয়ার্ড ভুল।",
  "Password changed.": "পাসওয়ার্ড বদলানো হয়েছে।",
  "the shift name": "শিফটের নাম",
- "There is only one CEO account.": "সিইও অ্যাকাউন্ট একটিই থাকে।"
+ "There is only one CEO account.": "সিইও অ্যাকাউন্ট একটিই থাকে।",
+ "Profile saved.": "প্রোফাইল সংরক্ষণ হয়েছে।",
+ "To change the sign-in email or username, enter your current password.": "সাইন ইন ইমেইল বা ইউজারনেম বদলাতে বর্তমান পাসওয়ার্ড লিখুন।"
 }

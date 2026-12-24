@@ -1,4 +1,3 @@
-import { OFFICE } from '@/lib/constants';
 import { ui } from '@/lib/ui';
 import { get, getFormData, getSettings, requireUser } from '@/lib/api';
 import Link from 'next/link';
@@ -15,7 +14,7 @@ export const generateMetadata = async () => ({ title: (await ui()).tr('Sale') })
 type Sale = { id: number; no: string; date: string; customer_id: number; name: string; type: string; phone: string | null; items: { type: string; qty: number; rate: number }[]; transport: number; discount: number; total: number; area: string | null; vehicle: string | null; address: string | null; note: string | null };
 export default async function SalePage({ params }: { params: Promise<{ id: string }> }) {
   const { tr, num, tk, day, partyLabel } = await ui();
-  const user = await requireUser(OFFICE);
+  const user = await requireUser('sales');
   const id = (await params).id;
   if (!/^\d{1,10}$/.test(id)) notFound();
   const [{ sale: s, payments: pays, deliveries }, options, co] = await Promise.all([get<{ sale: Sale; deliveries: DeliveryRow[]; payments: { id: number; date: string; amount: number; kind: string }[] }>(`sales/${id}`), getFormData(), getSettings()]);

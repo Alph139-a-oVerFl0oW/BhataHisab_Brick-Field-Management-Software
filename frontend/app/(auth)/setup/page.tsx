@@ -17,7 +17,7 @@ export default async function Setup() {
     <label>{tr('Setup code')}{' '}<span className="hint">{tr('SETUP_CODE from the backend .env file')}</span><input name="code" required autoComplete="off" /></label>
     <label>{tr('Company name')}<input name="company" defaultValue="M/S New Bricks" /></label>
     <label>{tr('Your name')}<input name="name" required autoComplete="name" /></label>
-    <label>{tr('Username')}<input name="username" required autoComplete="username" autoCapitalize="none" /></label>
+    <label>{tr('Email or username')}<input name="username" required autoComplete="username" autoCapitalize="none" /></label>
     <label>{tr('Password')}{' '}<span className="hint">{tr('8 characters or more')}</span><input name="password" type="password" minLength={8} required autoComplete="new-password" /></label>
   </ActionForm></>;
 }

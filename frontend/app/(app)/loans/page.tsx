@@ -1,4 +1,3 @@
-import { OFFICE } from '@/lib/constants';
 import { ui } from '@/lib/ui';
 import { get, getFormData, requireUser, type Entry } from '@/lib/api';
 import Link from 'next/link';
@@ -8,7 +7,7 @@ import { EntryForm } from '@/components/EntryForm';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Loans') });
 export default async function Loans() {
   const { tr, num, tk, day } = await ui();
-  const user = await requireUser(OFFICE), edit = user.role !== 'employee';
+  const user = await requireUser('loans'), edit = user.role !== 'employee';
   const [{ rows }, options] = await Promise.all([get<{ rows: Entry[] }>('loans'), getFormData()]);
   const by = new Map<string, { id: number | null; name: string; took: number; repaid: number; gave: number; back: number }>();
   for (const e of rows) {

@@ -2,7 +2,7 @@ import { ui } from '@/lib/ui';
 import { get, getFormData, getSettings, requireUser } from '@/lib/api';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { OFFICE, BILL_CATEGORY, PARTY_TYPES, PAY_TYPES, type PartyType } from '@/lib/constants';
+import { BILL_CATEGORY, PARTY_TYPES, PAY_TYPES, type PartyType } from '@/lib/constants';
 import { todayDhaka } from '@/lib/format';
 import { ActionForm } from '@/components/ActionForm';
 import { BillForm } from '@/components/BillForm';
@@ -17,7 +17,7 @@ type P = { id: number; name: string; type: PartyType; phone: string | null; plac
 type L = { src: string; id: number; date: string; text: string; sub: string | null; plus: number; minus: number; qty: number | null; unit: string | null; rate: number | null; direct: boolean };
 export default async function Ledger({ params }: { params: Promise<{ id: string }> }) {
   const { tr, num, qty, tk, day, partyLabel } = await ui();
-  const user = await requireUser(OFFICE);
+  const user = await requireUser('people');
   const id = (await params).id;
   if (!/^\d{1,10}$/.test(id)) notFound();
   const [{ party: p, lines: all, from, byType }, options, co] = await Promise.all([get<{ party: P; lines: L[]; from: string; byType: { t: string; v: number }[] }>(`parties/${id}`), getFormData(), getSettings()]);

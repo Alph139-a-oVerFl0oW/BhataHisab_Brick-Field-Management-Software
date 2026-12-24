@@ -10,7 +10,7 @@ export const generateMetadata = async () => ({ title: (await ui()).tr('Kiln roun
 type Round = { id: number; name: string | null; start_date: string | null; end_date: string | null; note: string | null; loaded: number; unloaded: number; broken: number; types: Record<string, number>; used: { name: string; unit: string; n: number }[] };
 export default async function Rounds() {
   const { tr, num, qty, day } = await ui();
-  const office = (await requireUser()).role !== 'employee';
+  const office = (await requireUser('rounds')).role !== 'employee';
   const [{ rows }, co] = await Promise.all([get<{ rows: Round[] }>('rounds'), getSettings()]);
   const seen = [...new Set(rows.flatMap((r) => Object.keys(r.types)))];
   const types = [...co.brickTypes.filter((t) => seen.includes(t)), ...seen.filter((t) => !co.brickTypes.includes(t))];

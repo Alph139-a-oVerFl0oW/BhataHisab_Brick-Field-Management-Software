@@ -1,13 +1,13 @@
 import { ui } from '@/lib/ui';
 import { get, requireUser, type Entry } from '@/lib/api';
 import Link from 'next/link';
-import { OFFICE, NON_COST } from '@/lib/constants';
+import { NON_COST } from '@/lib/constants';
 import { PrintButton } from '@/components/Print';
 
 export const generateMetadata = async () => ({ title: (await ui()).tr('Reports') });
 export default async function Reports({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; category?: string }> }) {
   const { tr, num, tk, day, monthName } = await ui();
-  await requireUser(OFFICE);
+  await requireUser('reports');
   const sp = await searchParams;
   const { from, to, cats, rows, open, made, fuel, list } = await get<{ from: string; to: string; open: number; made: number; fuel: number; cats: { id: string; name: string; kind: string }[]; rows: { m: string; category: string; account: string; v: number }[]; list: Entry[] }>('reports', sp);
   const cat = cats.find((c) => c.id === sp.category);

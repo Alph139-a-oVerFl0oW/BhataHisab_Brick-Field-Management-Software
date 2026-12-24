@@ -1,4 +1,3 @@
-import { OFFICE } from '@/lib/constants';
 import { ui } from '@/lib/ui';
 import { get, requireUser } from '@/lib/api';
 import Link from 'next/link';
@@ -8,7 +7,7 @@ import { PrintButton } from '@/components/Print';
 export const generateMetadata = async () => ({ title: (await ui()).tr('Month') });
 export default async function Month({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { tr, num, day, monthName } = await ui();
-  await requireUser(OFFICE);
+  await requireUser('cash');
   const { m } = await searchParams;
   const month = m && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : todayDhaka().slice(0, 7);
   const from = `${month}-01`, to = monthEnd(month);
