@@ -33,7 +33,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
             {s.transport > 0 && <tr><td colSpan={3}>{tr('Transport')}</td><td className="num">{num(s.transport)}</td></tr>}{s.discount > 0 && <tr><td colSpan={3}>{tr('Discount')}</td><td className="num">−{num(s.discount)}</td></tr>}</tbody>
           <tfoot><tr><td colSpan={3}>{tr('Total')}</td><td className="num">{num(s.total)}</td></tr><tr><td colSpan={3} style={{ border: 0 }}>{tr('Received')}</td><td className="num" style={{ border: 0 }}>{num(paid)}</td></tr><tr><td colSpan={3}>{due < 0 ? tr('Paid extra') : tr('Due')}</td><td className={`num ${due > 0 ? 'bad' : ''}`}>{tk(Math.abs(due))}</td></tr></tfoot></table></div>
         {s.items.length > 0 && left.length > 0 && <p style={{ marginTop: 10 }}>{tr('Still to deliver')}: {left.map((x) => `${tr(x.type)}: ${num(x.qty)}`).join(', ')}</p>}
-        {s.note && <p className="muted" style={{ marginTop: 10 }}>{s.note}</p>}
+        {s.note && <p className="muted" style={{ marginTop: 10 }}>{tr(s.note)}</p>}
       </div>
       <div className="two noprint">
         <section className="sheet"><h2>{tr('Payments')}</h2><table><tbody>{pays.map((p) => <tr key={p.id}><td>{edit ? <Link href={`/entries/${p.id}`}>{day(p.date)}</Link> : day(p.date)}</td><td className="num">{p.kind === 'out' ? '−' : ''}{num(p.amount)}</td></tr>)}{!pays.length && <tr><td className="empty">{tr('No payment received yet.')}</td></tr>}</tbody></table></section>

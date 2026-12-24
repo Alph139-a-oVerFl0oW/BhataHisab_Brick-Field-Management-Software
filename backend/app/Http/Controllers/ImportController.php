@@ -53,7 +53,7 @@ class ImportController extends Controller
             $sales = [];
             foreach ($data['sales'] as $s) {
                 $sales[$s['no']] = DB::table('sales')->insertGetId(Khata::stamp(['no' => $s['no'], 'date' => $s['date'], 'customer_id' => $party(['name' => $s['customer'], 'type' => 'customer']), 'total' => $s['total'], 'source' => 'excel',
-                    'note' => 'From Excel. The total is the money received; the brick quantity was not recorded.']));
+                    'note' => 'From the old khata. The total is the money received; the brick quantity was not recorded.']));
             }
             $pick = fn (array $row, array $keys) => array_combine($keys, array_map(fn ($k) => $row[$k] ?? null, $keys));
             $insert = fn (string $table, array $rows) => array_map(fn ($chunk) => DB::table($table)->insert($chunk), array_chunk($rows, 200));

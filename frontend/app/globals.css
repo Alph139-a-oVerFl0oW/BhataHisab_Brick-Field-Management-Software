@@ -1,12 +1,17 @@
 @import '@fontsource-variable/anek-bangla/standard.css';
 
+/* Bangla letters are drawn larger than Latin ones at the same size, so they alone are made smaller.
+   The taka sign follows the figures beside it: full size with English figures, smaller with Bangla ones. */
+@font-face { font-family: 'Bangla Fit'; font-display: swap; font-weight: 100 800; font-stretch: 75% 125%; size-adjust: 89%; src: url('../node_modules/@fontsource-variable/anek-bangla/files/anek-bangla-bengali-standard-normal.woff2') format('woff2-variations'); unicode-range: U+0951-0952, U+0964-0965, U+0980-09F2, U+09F4-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Taka Fit'; font-display: swap; font-weight: 100 800; font-stretch: 75% 125%; size-adjust: 89%; src: url('../node_modules/@fontsource-variable/anek-bangla/files/anek-bangla-bengali-standard-normal.woff2') format('woff2-variations'); unicode-range: U+09F3; }
+
 :root {
   --khata: #003153; --khata-deep: #00233c; --khata-soft: #e6eff6;
   --paper: #ffffff; --desk: #eff4f8; --rule: #cfdce8; --rule-soft: #e4ecf2;
   --ink: #0d2236; --ink-2: #51617a; --blue: #2b5f9e; --good: #1d6b45; --bad: #a3271c; --warn-bg: #fff4d6; --warn: #6d4c00;
   --bar: #2b5f9e; --field: #8fa1b5; --input: #ffffff; --bar-bg: #003153; --bar-ink: #ffffff; --side: #003153; --side-deep: #00233c; --side-soft: #bcd6ea; --side-line: #5f8bad; --btn: #003153; --btn-deep: #00233c;
   --raw: #a9c1d4; --kiln: #4d8abb; --brick: #003153; --gone: #7e93a6; --mark: #7fb6e2; --mark-2: #ffffff; --hover: #f6f9fc;
-  --font: 'Anek Bangla Variable', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font: 'Bangla Fit', 'Anek Bangla Variable', 'Noto Sans Bengali', system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --khata: #ff9aa6; --khata-deep: #ffb9c1; --khata-soft: #3a2026; --paper: #1b2431; --desk: #121924; --rule: #35435a; --rule-soft: #2a3547;
@@ -190,3 +195,5 @@ dialog .head { align-items: center; margin-bottom: 14px; } dialog { width: min(6
   .khata > section + section { border-left: 3px double var(--khata); border-top: 0; } td { padding: 3px 6px; } a { color: inherit; text-decoration: none; } tr { break-inside: avoid; }
 }
 .people .sub { display: block; }
+
+:root:lang(bn) { --font: 'Bangla Fit', 'Taka Fit', 'Anek Bangla Variable', 'Noto Sans Bengali', system-ui, sans-serif; }
