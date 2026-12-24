@@ -15,7 +15,7 @@ const GROUPS: Item[][] = [
   [['/production', 'Production & stock'], ['/rounds', 'Kiln rounds'], ['/materials', 'Raw materials'], ['/purchases', 'Coal & purchases', OFFICE], ['/labour', 'Labour & salary']],
   [['/parties', 'People & ledgers', OFFICE], ['/loans', 'Loans', OFFICE], ['/advances', 'Season advances', PROFIT]],
   [['/profit', 'Profit & loss', PROFIT], ['/areas', 'Sales by area', OFFICE], ['/reports', 'Reports', OFFICE], ['/activity', 'Activity log', OFFICE]],
-  [['/users', 'Users & shifts', ['ceo']], ['/import', 'Import Excel', ['ceo']], ['/settings', 'Settings', ['ceo']]],
+  [['/users', 'Users & shifts', ['ceo']], ['/settings', 'Settings', ['ceo']]],
 ];
 
 export function Nav({ user }: { user: { name: string; role: Role; designation: string | null; photo: string | null } }) {

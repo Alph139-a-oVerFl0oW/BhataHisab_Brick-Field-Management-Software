@@ -50,6 +50,6 @@ async function FieldHome({ today, stock }: { today: string; stock: Stock }) {
 async function Empty({ role }: { role: string }) {
   const { tr } = await ui();
   return (
-  <div className="stack"><h1>{tr('Start your khata')}</h1><div className="sheet"><h2>{tr('Bring in your Excel file')}</h2><p>{tr('Import the whole season’s khata, or start with today’s first entry.')}</p><div className="row" style={{ marginTop: 14 }}>{role === 'ceo' && <Link className="btn" href="/import">{tr('Import Excel')}</Link>}<Link className="btn quiet" href="/cashbook">{tr('Open today’s cash book')}</Link></div></div></div>
+  <div className="stack"><h1>{tr('Start your khata')}</h1><div className="sheet"><h2>{tr('Write the first entry')}</h2><p>{tr('Money received, money spent, sales, production and dues are all written here. Balances and ledgers are worked out for you.')}</p><div className="row" style={{ marginTop: 14 }}><Link className="btn" href="/cashbook">{tr('Open today’s cash book')}</Link>{role === 'ceo' && <Link className="btn quiet" href="/import">{tr('Bring in the old khata')}</Link>}</div></div></div>
 );
 }
