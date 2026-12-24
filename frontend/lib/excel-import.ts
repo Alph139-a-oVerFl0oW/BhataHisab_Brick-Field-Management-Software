@@ -71,7 +71,7 @@ export async function parseWorkbook(data: ArrayBuffer, { tr, num, day }: Ui): Pr
 
   const directEntry = (date: string, category: string, party: P, particulars: string, amount: number, source: string): ImEntry => ({
     date, kind: 'out', account: 'direct', category, party, particulars, amount, payType: 'advance', qty: null, unit: null, saleNo: null, source,
-    note: 'Paid outside the daily cash book. The Excel file gives no exact date.',
+    note: 'Paid outside the daily cash book. The old khata gives no exact date.',
   });
 
   for (const ws of wb.worksheets) {
@@ -196,7 +196,7 @@ export async function parseWorkbook(data: ArrayBuffer, { tr, num, day }: Ui): Pr
         const at = flat.findIndex((c) => re.test(String(c.v)));
         const col = flat[at]?.col;
         const pcs = flat.slice(at + 1).find((c) => c.col === col && /^\d+ Pcs/i.test(String(c.v)));
-        if (at >= 0 && pcs) production.push({ date, stage, qty: parseInt(String(pcs.v), 10), note: 'Weekly figure from Excel', source: src });
+        if (at >= 0 && pcs) production.push({ date, stage, qty: parseInt(String(pcs.v), 10), note: 'Weekly figure from the old khata', source: src });
       }
     }
     // Season totals: the coal advance is not listed anywhere else
@@ -227,7 +227,7 @@ export async function parseWorkbook(data: ArrayBuffer, { tr, num, day }: Ui): Pr
       });
       prev.entries.push({
         date: prev.date, kind: diff > 0 ? 'in' : 'out', account: 'cash', category: diff > 0 ? 'adjust_in' : 'adjust_out', party: null,
-        particulars: 'Difference between the Excel items and the money carried forward', amount: Math.abs(diff), payType: null, qty: null, unit: null, saleNo: null,
+        particulars: 'Difference between the items in the old khata and the money carried forward', amount: Math.abs(diff), payType: null, qty: null, unit: null, saleNo: null,
         source: `excel:${prev.sheet}`, note: 'Added by the import so the closing balance matches the khata.',
       });
     }
