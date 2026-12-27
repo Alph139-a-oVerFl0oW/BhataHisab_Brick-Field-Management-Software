@@ -463,5 +463,22 @@ $token = $user('field1');
 $check('employees see no salaries', $api('GET', 'payroll')[0], 403);
 $token = $boss;
 
+// ---- payables and receivables
+$owe = function (string $n) use ($api) { $o = []; foreach ($api('GET', 'payables')[1]['rows'] as $x) { if ($x['name'] === $n) { $o[$x['kind']] = $x['amount']; } } ksort($o); return $o; };
+$check('loans are in both lists with their side', [$owe('Palash Loan'), $owe('Baten Loan')], [['loan' => 3000], ['loan' => -80000]]);
+$pid = DB::table('parties')->insertGetId(['name' => 'Bill Man', 'type' => 'majee', 'created_at' => now()]);
+$line = fn (array $x) => DB::table('entries')->insert($x + ['date' => $now, 'kind' => 'out', 'account' => 'cash', 'category' => 'majee', 'party_id' => $pid, 'particulars' => 'x']);
+$line(['amount' => 5000]);
+$check('a payment without a bill is no debt', $owe('Bill Man'), []);
+DB::table('bills')->insert(['date' => $now, 'party_id' => $pid, 'category' => 'majee', 'description' => 'x', 'amount' => 12000]);
+$check('the unpaid part of a bill is to pay', $owe('Bill Man'), ['bill' => -7000]);
+$line(['kind' => 'in', 'category' => 'loan_in', 'amount' => 900]);
+$check('a loan does not mix with the bill', $owe('Bill Man'), ['bill' => -7000, 'loan' => -900]);
+$rows = $api('GET', 'payables')[1]['rows'];
+$check('customer dues agree with the overview', round(array_sum(array_map(fn ($x) => $x['kind'] === 'due' ? $x['amount'] : 0, $rows)), 2), round($api('GET', 'overview')[1]['dues'], 2));
+$token = $user('field1');
+$check('employees do not see it', $api('GET', 'payables')[0], 403);
+$token = $boss;
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

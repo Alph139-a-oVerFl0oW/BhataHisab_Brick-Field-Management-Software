@@ -10,6 +10,7 @@ use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MoneyController;
 use App\Http\Controllers\OfficeController;
+use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PeopleController;
@@ -69,6 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('cashbook/search', [CashController::class, 'search'])->middleware('access:cash');
     Route::get('loans', [LoanController::class, 'index'])->middleware('access:loans');
     Route::get('loans/{id}', [LoanController::class, 'show'])->whereNumber('id')->middleware('access:loans');
+    Route::get('payables', [PayableController::class, 'index'])->middleware(['role:ceo,manager,accountant', 'access:dues']);
     Route::get('phones', [OfficeController::class, 'phones'])->middleware('access:people');
     Route::get('weather', [OfficeController::class, 'weather']);
     Route::get('sales', [SaleController::class, 'index'])->middleware('access:sales');
