@@ -5,7 +5,7 @@ import { Avatar } from './Avatar';
 import { Mark, Wordmark } from './Logo';
 import type { Role } from '@/lib/constants';
 import type { Page } from '@/lib/access';
-import { Banknote, BookOpenText, Boxes, BrickWall, CalendarClock, ChartColumn, CloudSun, Flame, FolderOpen, Hammer, HandCoins, HardHat, ListChecks, History, Landmark, LayoutDashboard, LogOut, IdCard, LibraryBig, Layers, PackageOpen, MapPin, Menu, Phone, PiggyBank, ReceiptText, RefreshCw, Route, Scale, Settings, ShoppingCart, Tractor, TrendingUp, Truck, UserCog, Users, Wallet, X, type LucideIcon } from 'lucide-react';
+import { Banknote, BookOpenText, Boxes, BrickWall, CalendarClock, ChartColumn, CloudSun, Flame, FolderOpen, Hammer, HandCoins, HardHat, ListChecks, History, LayoutDashboard, LogOut, IdCard, LibraryBig, Layers, PackageOpen, MapPin, Menu, Phone, PiggyBank, ReceiptText, RefreshCw, Route, Scale, Settings, ShoppingCart, Tractor, TrendingUp, Truck, UserCog, Users, Wallet, X, type LucideIcon } from 'lucide-react';
 import { Fragment, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -14,14 +14,14 @@ import { logout } from '@/app/actions';
 type Item = [href: string, label: string, page?: Page | 'ceo'];
 const GROUPS: Item[][] = [
   [['/', 'Overview'], ['/tasks', 'Tasks', 'tasks'], ['/documents', 'Documents', 'documents'], ['/weather', 'Weather'], ['/phones', 'Phone numbers', 'people'], ['/users', 'Users & access', 'ceo']],
-  [['/sales', 'Challans', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Due khata', 'dues'], ['/deposits', 'Advance deposits', 'dues'], ['/cashbook', 'Cash book', 'cash'], ['/payments', 'Payment khata', 'cash'], ['/payroll', 'Payroll', 'payroll'], ['/payables', 'Payables & receivables', 'dues'], ['/loans', 'Loans', 'loans']],
+  [['/sales', 'Challans', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Due khata', 'dues'], ['/deposits', 'Advance deposits', 'dues'], ['/cashbook', 'Cash book', 'cash'], ['/payments', 'Payment khata', 'cash'], ['/payroll', 'Payroll', 'payroll'], ['/payables', 'Payables & receivables', 'loans']],
   [['/loads', 'Load khata', 'production'], ['/unload', 'Unload khata', 'production'], ['/stock', 'Stock khata', 'production'], ['/production', 'Production', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/assets', 'Goods stock', 'goods'], ['/vehicles', 'Vehicle accounts', 'vehicles'], ['/fares', 'Fare list', 'vehicles'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
   [['/customers', 'Customers', 'people'], ['/ledger', 'Ledger', 'people'], ['/parties', 'People', 'people'], ['/advances', 'Season advances', 'advances']],
   [['/profit', 'Profit & loss', 'profit'], ['/areas', 'Sales by area', 'areas'], ['/reports', 'Reports', 'reports'], ['/activity', 'Activity log', 'activity']],
   [['/settings', 'Settings', 'ceo']],
 ];
 
-const ICONS: Record<string, LucideIcon> = { '/payroll': Wallet, '/weather': CloudSun, '/phones': Phone, '/tasks': ListChecks, '/documents': FolderOpen, '/assets': Hammer, '/vehicles': Tractor, '/fares': Route, '/': LayoutDashboard, '/users': UserCog, '/sales': ReceiptText, '/deliveries': Truck, '/dues': HandCoins, '/deposits': PiggyBank, '/cashbook': BookOpenText, '/payments': Banknote, '/loads': Flame, '/unload': PackageOpen, '/stock': Layers, '/production': BrickWall, '/rounds': RefreshCw, '/materials': Boxes, '/purchases': ShoppingCart, '/labour': HardHat, '/parties': Users, '/customers': IdCard, '/ledger': LibraryBig, '/loans': Landmark, '/payables': Scale, '/advances': CalendarClock, '/profit': TrendingUp, '/areas': MapPin, '/reports': ChartColumn, '/activity': History, '/settings': Settings };
+const ICONS: Record<string, LucideIcon> = { '/payroll': Wallet, '/weather': CloudSun, '/phones': Phone, '/tasks': ListChecks, '/documents': FolderOpen, '/assets': Hammer, '/vehicles': Tractor, '/fares': Route, '/': LayoutDashboard, '/users': UserCog, '/sales': ReceiptText, '/deliveries': Truck, '/dues': HandCoins, '/deposits': PiggyBank, '/cashbook': BookOpenText, '/payments': Banknote, '/loads': Flame, '/unload': PackageOpen, '/stock': Layers, '/production': BrickWall, '/rounds': RefreshCw, '/materials': Boxes, '/purchases': ShoppingCart, '/labour': HardHat, '/parties': Users, '/customers': IdCard, '/ledger': LibraryBig, '/payables': Scale, '/advances': CalendarClock, '/profit': TrendingUp, '/areas': MapPin, '/reports': ChartColumn, '/activity': History, '/settings': Settings };
 
 export function Nav({ user }: { user: { name: string; role: Role; designation: string | null; photo: string | null; access: Page[] } }) {
   const { tr } = useUi();
