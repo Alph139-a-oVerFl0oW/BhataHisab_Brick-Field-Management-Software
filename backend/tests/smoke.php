@@ -342,5 +342,33 @@ $check('the daily task comes back tomorrow', $t(['show' => 'all'])['Water the br
 $api('POST', 'tasks/done', ['id' => (string) $daily, 'date' => $now, 'undo' => 'yes']);
 $check('a mistake is undone', isset($t()['Water the bricks']), true);
 
+// ---- vehicles and fares
+$api('POST', 'vehicles', ['name' => 'Dhaka Tolly 12-34', 'driver' => 'Taher']);
+$check('the same vehicle twice is refused', $api('POST', 'vehicles', ['name' => 'dhaka tolly 1234'])[0], 422);
+$cars = fn (array $q = []) => $api('GET', 'vehicles', $q)[1];
+$car = (string) $cars()['vehicles'][0]['id'];
+$cash = $inHand();
+foreach ([['income', '3000'], ['expense', '1400'], ['took', '500'], ['gave', '200']] as [$kind, $amount]) {
+    $api('POST', 'vehicles/entries', ['kind' => $kind, 'amount' => $amount, 'date' => $kind === 'income' ? $yes : $now, 'vehicle_id' => $car]);
+}
+$check('income, costs and the owner’s money', [$cars()['total'], $cars()['balance']], [['income' => 3000, 'expense' => 1400, 'took' => 500, 'gave' => 200], 1300]);
+$check('the owner’s money belongs to no vehicle', [$cars()['vehicles'][0]['income'], $cars(['vehicle' => $car])['rows'][0]['kind'], count($cars(['vehicle' => $car])['rows'])], [3000, 'expense', 2]);
+$check('one day, and the balance before it', [$cars(['from' => $yes, 'to' => $yes])['total']['expense'], $cars(['from' => $yes, 'to' => $yes])['balance'], $cars(['from' => $now])['balance']], [0, 3000, 1300]);
+$check('the cash book is not touched', $inHand(), $cash);
+$sid = DB::table('deliveries')->value('sale_id');
+DB::table('deliveries')->insert(['sale_id' => $sid, 'date' => $now, 'vehicle' => 'DHAKA TOLLY 1234', 'fare' => 800]);
+$check('the fare of a delivery counts as income', [$cars()['total']['income'], $cars()['vehicles'][0]['trips']], [3800, 2]);
+$api('POST', 'vehicles', ['id' => $car, 'name' => 'Tolly 7', 'active' => 'on']);
+$check('its deliveries stay with a renamed vehicle', $cars()['vehicles'][0]['income'], 3800);
+$check('a vehicle with a khata stays', $api('POST', 'vehicles/delete', ['id' => $car])[0], 422);
+$check('income needs a vehicle', $api('POST', 'vehicles/entries', ['kind' => 'income', 'amount' => '5', 'date' => $now])[0], 422);
+DB::table('sales')->where('id', $sid)->update(['address' => 'Boro Bazar, Birampur']);
+$check('addresses of challans are offered', in_array('Boro Bazar, Birampur', array_column($api('GET', 'fares')[1]['rows'], 'place')), true);
+$check('a fare is saved once', [$api('POST', 'fares', ['place' => 'Birampur', 'fare' => '1500'])[0], $api('POST', 'fares', ['place' => 'birampur', 'fare' => '1'])[0]], [200, 422]);
+$check('the usual fare of an address', App\Http\Controllers\VehicleController::withFare([['address' => 'Boro Bazar, Birampur', 'area' => null], ['address' => null, 'area' => null]]), [['address' => 'Boro Bazar, Birampur', 'area' => null, 'usual_fare' => 1500], ['address' => null, 'area' => null]]);
+$token = $user('field1');
+$check('employees see no vehicle khata', [$api('GET', 'vehicles')[0], $api('POST', 'fares', ['place' => 'x', 'fare' => '1'])[0]], [403, 403]);
+$token = $boss;
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

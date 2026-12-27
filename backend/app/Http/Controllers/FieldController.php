@@ -139,6 +139,7 @@ class FieldController extends Controller
             array_push($p, ...array_fill(0, 5, '%'.addcslashes($q, '%_\\').'%'));
         }
         $rows = Khata::rows('select s.id, s.no, s.date, s.area, s.address, s.note, s.deliver_on, c.name as customer, c.phone, '.($money ? 's.total - '.Khata::SALE_PAID : 'null')." as due from sales s join parties c on c.id = s.customer_id where $where order by coalesce(s.deliver_on, '9999-12-31'), s.date, s.id limit 1000", $p);
+        $rows = $money ? VehicleController::withFare($rows) : $rows;
         $types = [];
         foreach (array_chunk(array_column($rows, 'id'), 500) as $ids) {
             $m = Khata::marks($ids);

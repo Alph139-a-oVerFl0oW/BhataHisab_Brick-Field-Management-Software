@@ -20,15 +20,15 @@ return [
     'deploy_key' => env('DEPLOY_KEY'),
 
     // Shown at /api/status, to see which version the hosting runs
-    'version' => '2026-12-27.4',
+    'version' => '2026-12-27.5',
 
     'roles' => ['ceo', 'manager', 'accountant', 'employee'],
 
     // Pages the CEO can give to each person, and the usual ones for each role
-    'access' => ['cash', 'sales', 'deliveries', 'dues', 'production', 'rounds', 'materials', 'purchases', 'labour', 'people', 'loans', 'advances', 'profit', 'areas', 'reports', 'activity', 'goods', 'documents', 'tasks'],
+    'access' => ['cash', 'sales', 'deliveries', 'dues', 'production', 'rounds', 'materials', 'purchases', 'labour', 'people', 'loans', 'advances', 'profit', 'areas', 'reports', 'activity', 'goods', 'documents', 'tasks', 'vehicles'],
     'access_of' => [
-        'manager' => ['cash', 'sales', 'deliveries', 'dues', 'production', 'rounds', 'materials', 'purchases', 'labour', 'people', 'loans', 'areas', 'reports', 'activity', 'goods', 'documents', 'tasks'],
-        'accountant' => ['cash', 'sales', 'deliveries', 'dues', 'production', 'rounds', 'materials', 'purchases', 'labour', 'people', 'loans', 'advances', 'profit', 'areas', 'reports', 'activity', 'goods', 'documents', 'tasks'],
+        'manager' => ['cash', 'sales', 'deliveries', 'dues', 'production', 'rounds', 'materials', 'purchases', 'labour', 'people', 'loans', 'areas', 'reports', 'activity', 'goods', 'documents', 'tasks', 'vehicles'],
+        'accountant' => ['cash', 'sales', 'deliveries', 'dues', 'production', 'rounds', 'materials', 'purchases', 'labour', 'people', 'loans', 'advances', 'profit', 'areas', 'reports', 'activity', 'goods', 'documents', 'tasks', 'vehicles'],
         'employee' => ['deliveries', 'production', 'rounds', 'materials', 'labour', 'tasks'],
     ],
 
