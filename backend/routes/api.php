@@ -138,6 +138,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('rounds/delete', [FieldController::class, 'deleteRound'])->middleware('access:rounds');
         Route::post('deliveries/delete', [FieldController::class, 'deleteDelivery'])->middleware('access:deliveries');
         Route::post('materials', [FieldController::class, 'saveMaterial'])->middleware('access:materials');
+        Route::post('materials/delete', [FieldController::class, 'deleteMaterial'])->middleware('access:materials');
         Route::post('materials/move/delete', [FieldController::class, 'deleteMove'])->middleware('access:materials');
     });
 

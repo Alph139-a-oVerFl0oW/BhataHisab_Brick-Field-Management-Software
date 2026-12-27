@@ -209,5 +209,18 @@
  ":name has income or costs. Switch it off with Edit instead, so its khata stays.": ":name-এর আয় বা ব্যয় আছে। হিসাব রাখতে মুছবেন না, এডিট থেকে বন্ধ করুন।",
  "Choose the vehicle.": "গাড়ি বাছুন।",
  "the place": "ঠিকানা",
- "Amount": "টাকার পরিমাণ"
+ "Amount": "টাকার পরিমাণ",
+ "Only :n :unit of :name is in stock. Record what was bought first, or count the stock.": ":name স্টকে আছে মাত্র :n :unit। আগে কেনার হিসাব লিখুন, অথবা স্টক গুনে লিখুন।",
+ ":name has :n records. Delete those from “All records” first.": ":name-এর :nটি রেকর্ড আছে। আগে “সব রেকর্ড” থেকে সেগুলো মুছুন।",
+ "ton": "টন",
+ "trip": "ট্রিপ",
+ "mon": "মণ",
+ "ltr": "লিটার",
+ "roll": "রোল",
+ "Coal": "কয়লা",
+ "Mud": "মাটি",
+ "Sand": "বালু",
+ "Firewood": "লাকড়ি",
+ "Diesel": "ডিজেল",
+ "Polythene": "পলিথিন"
 }
