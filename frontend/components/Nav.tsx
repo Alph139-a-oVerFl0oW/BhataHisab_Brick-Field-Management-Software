@@ -13,10 +13,10 @@ import { logout } from '@/app/actions';
 
 type Item = [href: string, label: string, page?: Page | 'ceo'];
 const GROUPS: Item[][] = [
-  [['/', 'Overview'], ['/tasks', 'Tasks', 'tasks'], ['/documents', 'Documents', 'documents'], ['/weather', 'Weather'], ['/users', 'Users & access', 'ceo']],
-  [['/sales', 'Challans', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Due khata', 'dues'], ['/deposits', 'Advance deposits', 'dues'], ['/cashbook', 'Cash book', 'cash'], ['/payments', 'Payment khata', 'cash'], ['/payroll', 'Payroll', 'payroll']],
+  [['/', 'Overview'], ['/tasks', 'Tasks', 'tasks'], ['/documents', 'Documents', 'documents'], ['/weather', 'Weather'], ['/phones', 'Phone numbers', 'people'], ['/users', 'Users & access', 'ceo']],
+  [['/sales', 'Challans', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Due khata', 'dues'], ['/deposits', 'Advance deposits', 'dues'], ['/cashbook', 'Cash book', 'cash'], ['/payments', 'Payment khata', 'cash'], ['/payroll', 'Payroll', 'payroll'], ['/loans', 'Loans (dena-paona)', 'loans']],
   [['/loads', 'Load khata', 'production'], ['/unload', 'Unload khata', 'production'], ['/stock', 'Stock khata', 'production'], ['/production', 'Production', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/assets', 'Goods stock', 'goods'], ['/vehicles', 'Vehicle accounts', 'vehicles'], ['/fares', 'Fare list', 'vehicles'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
-  [['/customers', 'Customers', 'people'], ['/ledger', 'Ledger', 'people'], ['/parties', 'People', 'people'], ['/loans', 'Loans', 'loans'], ['/advances', 'Season advances', 'advances'], ['/phones', 'Phone numbers', 'people']],
+  [['/customers', 'Customers', 'people'], ['/ledger', 'Ledger', 'people'], ['/parties', 'People', 'people'], ['/advances', 'Season advances', 'advances']],
   [['/profit', 'Profit & loss', 'profit'], ['/areas', 'Sales by area', 'areas'], ['/reports', 'Reports', 'reports'], ['/activity', 'Activity log', 'activity']],
   [['/settings', 'Settings', 'ceo']],
 ];

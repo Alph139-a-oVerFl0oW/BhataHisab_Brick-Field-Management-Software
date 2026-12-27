@@ -1286,5 +1286,12 @@
 "For {company}": "{company}-এর পক্ষে",
 "Signature of {name}": "{name}-এর স্বাক্ষর",
 "payroll": "বেতন",
-"paid": "পরিশোধ"
+"paid": "পরিশোধ",
+"Loans (dena-paona)": "দেনা-পাওনা",
+"Working days": "কর্মদিবস",
+"Present days": "উপস্থিত দিন",
+"Absent ({n} days)": "অনুপস্থিত ({n} দিন)",
+"Made on {d}, {company}": "তৈরির তারিখ {d}, {company}",
+"Authorized signature": "কর্তৃপক্ষের স্বাক্ষর",
+"Signature of receiver": "গ্রহীতার স্বাক্ষর"
 }
