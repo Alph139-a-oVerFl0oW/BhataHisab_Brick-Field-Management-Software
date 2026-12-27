@@ -36,7 +36,7 @@ export default async function Dues({ searchParams }: { searchParams: Search }) {
   const rows = every.filter((r) => (list !== 'today' || (r.pay_on != null && r.pay_on <= today)) && (!from || r.since >= from) && (!to || r.since <= to) && (!find || [r.name, r.phone, r.place, String(r.id)].some((x) => x?.toLowerCase().includes(find))));
   if (list === 'today') rows.sort((x, y) => (x.pay_on! < y.pay_on! ? -1 : 1));
   return (
-    <div className="stack"><ListHead title={tr(LISTS[list])} sub={list === 'today' ? tr('Customers who promised to pay by {d}.', { d: day(today) }) : tr('Every customer who still owes money, from all seasons.')} tabs={tabs}>{button}</ListHead>
+    <div className="stack"><ListHead title={tr(LISTS[list])} sub={list === 'today' ? tr('Customers who promised to pay by {d}.', { d: day(today) }) : tr('Every customer who still owes money.')} tabs={tabs}>{button}</ListHead>
       <Finder q={q} search={tr('Name, phone, place or customer no')} from={list === 'all' ? from ?? null : undefined} to={list === 'all' ? to ?? null : undefined} keep={{ show: list === 'all' ? undefined : list }} reset={q || from || to ? link('/dues', { show: list === 'all' ? undefined : list }) : undefined} />
       <dl className="figures"><div><dt>{list === 'today' ? tr('Should come in') : tr('Total due')}</dt><dd className="bad">{tk(rows.reduce((a, r) => a + r.due, 0))}</dd></div><div><dt>{tr('Customers')}</dt><dd>{num(rows.length)}</dd></div><div><dt>{tr('Bricks they still get')}</dt><dd>{num(rows.reduce((a, r) => a + r.waiting, 0))}</dd></div></dl>
       {!ready && rows.length > 0 && <p className="notice noprint">{tr('The SMS service is not connected yet. “Text from this phone” opens your phone’s message app with the text ready.')}</p>}

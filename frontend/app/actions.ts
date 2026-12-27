@@ -55,7 +55,8 @@ export async function saveSale(f: FormData) { return post('sales', fields(f)); }
 export async function savePayment(f: FormData) { return post('payments', fields(f)); }
 export async function deletePayment(f: FormData) { return post('payments/delete', fields(f)); }
 export async function deleteDocument(f: FormData) { return post('documents/delete', fields(f)); }
-export async function collectDue(f: FormData) { return post('receipts/due', fields(f)); }
+/** Money from a customer who owes nothing is kept as an advance. */
+export async function collectDue(f: FormData) { return post(f.get('party_id') ? 'receipts/due' : 'receipts/advance', fields(f)); }
 export async function saveDeposit(f: FormData) { return post('receipts/advance', fields(f)); }
 export async function settleAdvance(f: FormData) { return post('receipts/settle', fields(f)); }
 export async function savePromise(f: FormData) { return post('dues/promise', fields(f)); }
