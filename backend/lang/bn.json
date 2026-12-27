@@ -233,5 +233,20 @@
  "Loan taken": "ধার নেওয়া",
  "Loan given": "ধার দেওয়া",
  "Loan repaid": "ধার শোধ",
- "Loan given, returned": "দেওয়া ধার ফেরত"
+ "Loan given, returned": "দেওয়া ধার ফেরত",
+ "Monthly salary": "মাসিক বেতন",
+ ":name is already on the payroll.": ":name বেতনের তালিকায় আছেন।",
+ "Absent days": "অনুপস্থিত দিন",
+ "Bonus": "বোনাস",
+ "Absent days can’t be more than 30.": "অনুপস্থিত দিন ৩০-এর বেশি হতে পারে না।",
+ "This salary is already paid. Undo the tick first.": "এই বেতন দেওয়া হয়ে গেছে। আগে টিক তুলে নিন।",
+ "The cuts are more than the salary.": "কাটা টাকা বেতনের চেয়ে বেশি।",
+ "Tick at least one person.": "অন্তত একজনকে টিক দিন।",
+ "A later month of :name is already paid. Undo that tick first.": ":name-এর পরের মাসের বেতন দেওয়া হয়ে গেছে। আগে সেই টিক তুলে নিন।",
+ "Ticked as paid: :a.": "পরিশোধ টিক দেওয়া হয়েছে: :a।",
+ "Already undone.": "আগেই তুলে নেওয়া হয়েছে।",
+ "The tick is taken back.": "টিক তুলে নেওয়া হয়েছে।",
+ "This money belongs to a paid salary. Undo the tick in Payroll first.": "এই টাকা পরিশোধ করা বেতনের অংশ। আগে বেতনের পাতায় টিক তুলে নিন।",
+ "Both are on the payroll, so they can’t become one.": "দুজনেই বেতনের তালিকায় আছেন, তাই এক করা যাবে না।",
+ "Salary": "বেতন"
 }

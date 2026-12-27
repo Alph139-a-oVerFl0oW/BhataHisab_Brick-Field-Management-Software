@@ -72,6 +72,7 @@ class PaymentController extends Controller
             return Khata::save(function () use ($in, $entryId, $billId, $date, $qty, $rate, $gross, $cut, $pay, $type, $file, &$saved) {
                 $cat = DB::table('categories')->where(['id' => $in->str('category'), 'kind' => 'out'])->first() ?? throw new Problem('Choose a category.');
                 $oldEntry = $entryId ? Khata::find('entries', $entryId, 'This entry was already deleted.') : null;
+                PayrollController::guard($oldEntry);
                 $oldBill = $billId ? Khata::find('bills', $billId, 'Already deleted.') : null;
                 if (($oldEntry && $oldEntry->kind !== 'out') || ($oldEntry && $oldBill && $oldEntry->bill_id !== $oldBill->id)) {
                     throw new Problem('This entry was already deleted.');
@@ -133,6 +134,7 @@ class PaymentController extends Controller
         $files = [];
         $answer = Khata::save(function () use ($in, &$files) {
             $e = $in->id('entry_id') ? Khata::find('entries', $in->id('entry_id'), 'This entry was already deleted.') : null;
+            PayrollController::guard($e);
             $b = $in->id('bill_id') ? Khata::find('bills', $in->id('bill_id'), 'Already deleted.') : null;
             if ((! $e && ! $b) || ($e && $e->kind !== 'out') || ($e && $b && $e->bill_id !== $b->id)) {
                 throw new Problem('Already deleted.');

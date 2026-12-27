@@ -11,6 +11,7 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MoneyController;
 use App\Http\Controllers\OfficeController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PeopleController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReportController;
@@ -105,6 +106,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('days/close', [CashController::class, 'close'])->middleware('access:cash');
         Route::post('sales', [SaleController::class, 'save'])->middleware('access:sales');
         Route::post('sales/delete', [SaleController::class, 'delete'])->middleware('access:sales');
+        Route::get('payroll', [PayrollController::class, 'index'])->middleware('access:payroll');
+        Route::post('payroll/staff', [PayrollController::class, 'staff'])->middleware('access:payroll');
+        Route::post('payroll/edit', [PayrollController::class, 'edit'])->middleware('access:payroll');
         Route::middleware('access:loans')->group(function () {
             Route::post('loans', [LoanController::class, 'save']);
             Route::post('loans/person', [LoanController::class, 'person']);
@@ -155,6 +159,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:ceo')->group(function () {
+        Route::post('payroll/pay', [PayrollController::class, 'pay']);
+        Route::post('payroll/undo', [PayrollController::class, 'undo']);
         Route::post('weather', [OfficeController::class, 'saveWeather']);
         Route::post('days/reopen', [CashController::class, 'reopen']);
         Route::post('parties/merge', [PeopleController::class, 'merge']);
