@@ -16,11 +16,21 @@ return [
         'delivery' => 'প্রিয় {name}, চালান {no} থেকে {qty} টি ইট ডেলিভারি হয়েছে ({date})। বাকি আছে {left} টি। {company}',
     ],
 
+    // Messages about loans, ready to send from the loans page
+    'loan_texts' => [
+        'they_owe' => 'প্রিয় {name}, আপনার কাছে আমাদের পাওনা {amount} টাকা ({date})। {company}',
+        'we_owe' => 'প্রিয় {name}, আপনার কাছ থেকে নেওয়া ধারের বাকি আছে {amount} টাকা ({date})। {company}',
+    ],
+
+    // The free forecast of MET Norway. Its terms ask every app to say who it is
+    'weather_url' => env('WEATHER_URL', 'https://api.met.no/weatherapi/locationforecast/2.0/complete'),
+    'weather_agent' => 'BhataHishab/1.0 https://bhata-hishab.vercel.app github.com/Alph139-a-oVerFl0oW/BhataHisab_Brick-Field-Management-Software',
+
     // Protects the address that updates the database after a deploy
     'deploy_key' => env('DEPLOY_KEY'),
 
     // Shown at /api/status, to see which version the hosting runs
-    'version' => '2026-12-27.6',
+    'version' => '2026-12-27.7',
 
     'roles' => ['ceo', 'manager', 'accountant', 'employee'],
 

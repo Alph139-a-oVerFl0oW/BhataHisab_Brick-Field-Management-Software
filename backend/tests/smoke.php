@@ -380,5 +380,47 @@ $check('a material with records stays', $api('POST', 'materials/delete', ['id' =
 $api('POST', 'materials', ['name' => 'Mistake', 'unit' => '2', 'category' => 'sand']);
 $check('one added by mistake goes', [$api('POST', 'materials/delete', ['id' => (string) $mat('Mistake')['id']])[0], $mat('Mistake')], [200, null]);
 
+// ---- loans, phone numbers and weather
+$lp = fn (string $n) => array_values(array_filter($api('GET', 'loans')[1]['people'], fn ($x) => $x['name'] === $n))[0] ?? null;
+$lend = fn (array $x) => $api('POST', 'loans', $x + ['date' => $now, 'party' => 'Palash Loan']);
+$cash = $inHand();
+$lend(['kind' => 'loan_given', 'amount' => '5000', 'cash' => 'on', 'phone' => '01712345678', 'place' => 'Baridhara']);
+$check('money lent leaves the cash', [$inHand(), $lp('Palash Loan')['net'], $lp('Palash Loan')['phone']], [$cash - 5000, 5000, '01712345678']);
+$check('no more comes back than was lent', $lend(['kind' => 'loan_back', 'amount' => '5001', 'cash' => 'on'])[0], 422);
+$lend(['kind' => 'loan_back', 'amount' => '2000', 'cash' => 'on']);
+$check('a part comes back', [$inHand(), $lp('Palash Loan')['net']], [$cash - 3000, 3000]);
+$owed = App\Http\Controllers\LoanController::owed();
+$lend(['kind' => 'loan_in', 'amount' => '90000', 'party' => 'Baten Loan']);
+$check('an old debt does not touch the cash', [$inHand(), $lp('Baten Loan')['net'], App\Http\Controllers\LoanController::owed() - $owed], [$cash - 3000, -90000, 90000]);
+$old = $api('GET', 'loans/'.$lp('Baten Loan')['id'])[1]['rows'][0];
+$check('nor after it is changed', [$api('POST', 'entries', ['id' => (string) $old['id'], 'account' => 'old', 'kind' => 'in', 'category' => 'loan_in', 'party' => 'Baten Loan', 'amount' => '80000', 'date' => $now])[0], $inHand(), $lp('Baten Loan')['net']], [200, $cash - 3000, -80000]);
+$check('other lines cannot hide outside the cash book', $api('POST', 'entries', ['account' => 'old', 'kind' => 'out', 'category' => 'loan_given', 'amount' => '5', 'date' => $now])[0], 422);
+$check('season advances do not list it', in_array('Baten Loan', array_column($api('GET', 'advances')[1]['rows'], 'party_name')), false);
+
+$api('POST', 'phones', ['name' => 'Mechanic', 'phone' => '০১৭১১২২৩৩৪৪', 'job' => 'Pump repair']);
+$book = $api('GET', 'phones')[1];
+$check('the phone book', [$book['saved'][0]['phone'], in_array('Palash Loan', array_column($book['people'], 'name'))], ['০১৭১১২২৩৩৪৪', true]);
+$check('words are no phone number', $api('POST', 'phones', ['name' => 'X', 'phone' => 'abc'])[0], 422);
+$check('a number is deleted', [$api('POST', 'phones/delete', ['id' => (string) $book['saved'][0]['id']])[0], $api('GET', 'phones')[1]['saved']], [200, []]);
+
+$asked = 0;
+$start = intdiv(time(), 3600) * 3600;
+$step = fn (int $h, float $t, float $rain, string $k) => ['time' => gmdate('Y-m-d\TH:i:s\Z', $start + $h * 3600), 'data' => ['instant' => ['details' => ['air_temperature' => $t, 'relative_humidity' => 70, 'wind_speed' => 5]], $k => ['summary' => ['symbol_code' => $rain ? 'rain' : 'clearsky_day'], 'details' => ['precipitation_amount' => $rain]]]];
+$series = array_map(fn ($h) => $step($h, 20 + $h % 5, $h === 30 ? 4 : 0, 'next_1_hours'), range(0, 47));
+Illuminate\Support\Facades\Http::fake(function ($q) use (&$asked, $series) {
+    $asked++;
+    return Illuminate\Support\Facades\Http::response($q->hasHeader('User-Agent', config('brickfield.weather_agent')) ? ['properties' => ['timeseries' => $series]] : [], 200, ['Expires' => gmdate('D, d M Y H:i:s').' GMT']);
+});
+$check('no weather before the terms are accepted', [$api('GET', 'weather')[1]['forecast'], $api('POST', 'weather', ['place' => 'dinajpur'])[0], $asked], [null, 422, 0]);
+$api('POST', 'weather', ['place' => 'dinajpur', 'agree' => 'on']);
+$w = $api('GET', 'weather')[1];
+$api('GET', 'weather');
+$check('the forecast is kept, not asked for again', [$w['place']['name'], $w['forecast']['now']['temp'], $w['forecast']['now']['wind'], count($w['forecast']['hours']), $asked], ['Dinajpur', 20, 18, 24, 1]);
+$check('rain in the next two days', [$w['forecast']['soon']['rain'], $w['forecast']['soon']['from']['rain'], array_sum(array_column($w['forecast']['days'], 'rain')) <= 4], [4, 4, true]);
+$check('a made-up place is refused', $api('POST', 'weather', ['place' => 'app.key'])[0], 422);
+$token = $user('field1');
+$check('employees see the weather, not loans or numbers', [$api('GET', 'weather')[0], $api('POST', 'weather', ['place' => 'dhaka'])[0], $api('GET', 'loans')[0], $api('GET', 'phones')[0]], [200, 403, 403, 403]);
+$token = $boss;
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

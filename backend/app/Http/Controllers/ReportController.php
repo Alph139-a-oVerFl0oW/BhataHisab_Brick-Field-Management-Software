@@ -37,7 +37,7 @@ class ReportController extends Controller
         return [
             'today' => $today, 'last' => $last, 'month' => $month, 'inHand' => Khata::opening(date('Y-m-d', strtotime("$today +1 day"))), 'in' => $t['i'], 'out' => $t['o'], 'stock' => Khata::stock(),
             'dues' => ! $u->opens('dues') ? null : Khata::value('select sum(greatest(due,0)) as v from (select s.total - '.Khata::SALE_PAID.' as due from sales s) x'),
-            'loans' => ! $u->opens('loans') ? null : Khata::value("select sum(case when category='loan_in' then amount when category='loan_out' then -amount else 0 end) as v from entries"),
+            'loans' => ! $u->opens('loans') ? null : LoanController::owed(),
             'cost' => $all ? Khata::value("select sum(amount) as v from entries where kind='out' and category not in ($marks) and date between ? and ?", [...$skip, $a, $b]) : null,
             'owner' => $all ? Khata::value("select sum(amount) as v from entries where (category='owner' or account='direct') and date between ? and ?", [$a, $b]) : null,
             'byDay' => $byDay,

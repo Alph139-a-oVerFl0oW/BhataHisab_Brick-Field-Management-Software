@@ -222,5 +222,16 @@
  "Sand": "বালু",
  "Firewood": "লাকড়ি",
  "Diesel": "ডিজেল",
- "Polythene": "পলিথিন"
+ "Polythene": "পলিথিন",
+ "the phone number": "ফোন নম্বর",
+ "Check the phone number.": "ফোন নম্বরটি দেখে নিন।",
+ "Choose the district.": "জেলা বাছুন।",
+ "Read the terms of the weather service and accept them first.": "আগে আবহাওয়া সেবার শর্ত পড়ে সম্মতি দিন।",
+ "the name": "নাম",
+ "Only :a of this loan is left with :name.": ":name-এর এই ধারের বাকি আছে মাত্র :a।",
+ "the message": "মেসেজ",
+ "Loan taken": "ধার নেওয়া",
+ "Loan given": "ধার দেওয়া",
+ "Loan repaid": "ধার শোধ",
+ "Loan given, returned": "দেওয়া ধার ফেরত"
 }
