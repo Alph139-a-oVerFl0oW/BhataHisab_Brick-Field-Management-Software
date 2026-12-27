@@ -11,6 +11,7 @@ use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('deliveries/pending', [FieldController::class, 'pending'])->middleware('access:deliveries');
     Route::get('deliveries/{id}', [FieldController::class, 'showDelivery'])->whereNumber('id')->middleware('access:deliveries');
     Route::get('loads', [WorkController::class, 'loads'])->middleware('access:production');
+    Route::post('unloads', [StockController::class, 'saveUnload'])->middleware('access:production');
+    Route::get('stock', [StockController::class, 'stock'])->middleware('access:production');
     Route::get('challans', [SaleController::class, 'challans'])->middleware('access:sales');
     Route::get('receipts', [ReceiptController::class, 'index'])->middleware('access:dues');
     Route::get('receipts/{id}', [ReceiptController::class, 'show'])->whereNumber('id')->middleware('access:dues');
@@ -87,6 +90,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('parties/delete', [PeopleController::class, 'delete'])->middleware('access:people');
         Route::post('bills', [WorkController::class, 'saveBill'])->middleware('access:purchases,people,labour');
         Route::post('bills/delete', [WorkController::class, 'deleteBill'])->middleware('access:purchases,people,labour');
+        Route::post('unloads/delete', [StockController::class, 'deleteUnload'])->middleware('access:production');
+        Route::post('stock', [StockController::class, 'change'])->middleware('access:production');
+        Route::post('stock/delete', [StockController::class, 'deleteChange'])->middleware('access:production');
         Route::post('production/delete', [WorkController::class, 'deleteProduction'])->middleware('access:production');
         Route::post('headcounts/delete', [WorkController::class, 'deleteHeadcount'])->middleware('access:labour');
         Route::post('rounds', [FieldController::class, 'saveRound'])->middleware('access:rounds');

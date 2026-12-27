@@ -164,5 +164,12 @@
  "Due :name": "বাকি জমা :name",
  "Advance :name": "অগ্রিম জমা :name",
  "Vehicle fare, challan :no": "গাড়ি ভাড়া, চালান :no",
- "Sale :no :name": "বিক্রি :no :name"
+ "Sale :no :name": "বিক্রি :no :name",
+ "Enter how many bricks were unloaded.": "কত ইট আনলোড হয়েছে লিখুন।",
+ "This record was just changed. Close the window and open it again.": "এই হিসাব এইমাত্র বদলেছে। উইন্ডো বন্ধ করে আবার খুলুন।",
+ "Add to stock": "স্টকে যোগ",
+ "Take from stock": "স্টক থেকে বাদ",
+ "Fill in one box: add to stock, or take from stock.": "একটি ঘর পূরণ করুন: স্টকে যোগ, অথবা স্টক থেকে বাদ।",
+ "the reason": "কারণ",
+ "Choose a brick type.": "ইটের ধরন বাছুন।"
 }
