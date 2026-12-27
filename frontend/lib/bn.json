@@ -1138,5 +1138,8 @@
 "Last 15 days": "গত ১৫ দিন",
 "vehicle": "গাড়ি",
 "fare": "গাড়ি ভাড়া",
-"Office": "অফিস"
+"Office": "অফিস",
+"Choose a material": "কাঁচামাল বাছুন",
+"After saving": "সেভ করার পর",
+"This is more than the stock. You can use up to {n} {unit}.": "এটি স্টকের চেয়ে বেশি। সর্বোচ্চ {n} {unit} লিখতে পারবেন।"
 }

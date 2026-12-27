@@ -84,6 +84,7 @@ export async function deleteRound(f: FormData) { return post('rounds/delete', fi
 export async function saveDelivery(f: FormData) { return post('deliveries', fields(f)); }
 export async function deleteDelivery(f: FormData) { return post('deliveries/delete', fields(f)); }
 export async function saveMaterial(f: FormData) { return post('materials', fields(f)); }
+export async function deleteMaterial(f: FormData) { return post('materials/delete', fields(f)); }
 export async function saveMove(f: FormData) { return post('materials/move', fields(f)); }
 export async function deleteMove(f: FormData) { return post('materials/move/delete', fields(f)); }
 export async function sendSms(f: FormData) { return post('dues/sms', fields(f)); }
