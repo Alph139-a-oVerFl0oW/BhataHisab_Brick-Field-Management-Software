@@ -77,7 +77,7 @@ class ImportController extends Controller
             foreach (['entries', 'bills', 'production', 'headcounts'] as $t) {
                 DB::table($t)->where('source', 'like', 'excel%')->delete();
             }
-            DB::statement("delete from sales where source='excel' and id not in (select sale_id from entries where sale_id is not null)");
+            DB::statement("delete from sales where source='excel' and id not in (select sale_id from entries where sale_id is not null) and id not in (select sale_id from allocations)");
             if (DB::table('sales')->where('source', 'excel')->exists()) {
                 throw new Problem('New payments were added to sales from Excel. Delete those payments first.');
             }

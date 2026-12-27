@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Customer;
 use App\Support\Input;
 use App\Support\Khata;
 use App\Support\Problem;
@@ -15,9 +16,18 @@ class CashController extends Controller
         $date = Input::isDate($r->query('date')) ? $r->query('date') : today()->toDateString();
         return [
             'entries' => Khata::rows(Khata::ENTRY." where e.account='cash' and e.date = ? order by e.id", [$date]),
+            'summary' => Khata::rows("select case when e.category = 'sale' and e.kind = 'in' then ".Customer::RECEIPT." when e.kind = 'in' then 'other' else 'spent' end as t, sum(e.amount) as v from entries e left join sales s on s.id = e.sale_id where e.account = 'cash' and e.date = ? group by t", [$date]),
             'opening' => Khata::opening($date), 'lock' => Khata::closedUpTo(),
             'close' => Khata::one('select d.date, d.counted, d.computed, d.note, u.name as `by` from day_closes d left join users u on u.id = d.closed_by where d.date = ?', [$date]),
         ];
+    }
+
+    /** Finds lines by words, person or challan, newest first. */
+    public function search(Request $r)
+    {
+        $q = (new Input($r))->str('q', 80);
+        $like = '%'.addcslashes($q, '%_\\').'%';
+        return ['rows' => $q === '' ? [] : Khata::rows(Khata::ENTRY." where e.account='cash' and (e.particulars like ? or p.name like ? or p.phone like ? or e.note like ? or s.no = ?) order by e.date desc, e.id desc limit 300", [$like, $like, $like, $like, $q])];
     }
 
     public function month(Request $r)
@@ -79,7 +89,9 @@ class CashController extends Controller
             ];
             $summary = Khata::day($date).": $text, ".Khata::tk($amount).($kind === 'in' ? ' received' : ' spent');
             if ($id) {
-                DB::table('entries')->where('id', $id)->update($row + ['updated_at' => now()]);
+                $receipt = $kind === 'in' && $cat->id === 'sale' && ! $saleId && $party ? $old->receipt : null;
+                DB::table('entries')->where('id', $id)->update($row + ['receipt' => $receipt, 'updated_at' => now()]);
+                Customer::respread($old, $row);
                 Khata::log('changed', 'cash entry', $summary, $old);
                 return Khata::ok('Changes saved.');
             }
@@ -91,15 +103,19 @@ class CashController extends Controller
 
     public function delete(Request $r)
     {
-        return Khata::save(function () use ($r) {
+        $files = [];
+        $answer = Khata::save(function () use ($r, &$files) {
             $e = Khata::find('entries', (new Input($r))->id(), 'This entry was already deleted.');
             if ($e->account === 'cash') {
                 Khata::checkOpen($e->date);
             }
+            PaymentController::releaseDocuments($e, $files);
             DB::table('entries')->where('id', $e->id)->delete();
             Khata::log('deleted', 'cash entry', Khata::day($e->date).": $e->particulars, ".Khata::tk($e->amount), $e);
             return Khata::ok('Entry deleted.', [], $e->account === 'cash' ? "/cashbook?date=$e->date" : '/parties');
         });
+        PaymentController::removeFiles($files);
+        return $answer;
     }
 
     public function close(Request $r)

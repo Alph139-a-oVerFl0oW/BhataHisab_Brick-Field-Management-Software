@@ -70,6 +70,7 @@ class PeopleController extends Controller
             foreach (['entries' => 'party_id', 'bills' => 'party_id', 'production' => 'party_id', 'sales' => 'customer_id'] as $table => $col) {
                 DB::table($table)->where($col, $from->id)->update([$col => $into->id]);
             }
+            DB::table('parties')->where('id', $into->id)->update(['pay_on' => $into->pay_on ?? $from->pay_on, 'due_note' => $into->due_note ?? $from->due_note]);
             DB::table('parties')->where('id', $from->id)->delete();
             Khata::log('merged', 'person', "$from->name into $into->name", $from);
             return Khata::ok('Merged.', [], "/parties/$into->id");

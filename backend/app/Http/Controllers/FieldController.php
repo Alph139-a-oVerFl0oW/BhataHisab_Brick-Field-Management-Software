@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\Input;
 use App\Support\Khata;
 use App\Support\Problem;
+use App\Support\Sms;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -62,14 +63,15 @@ class FieldController extends Controller
 
     public static function deliveries(string $where, array $p): array
     {
-        $rows = Khata::rows("select d.id, d.date, d.vehicle, d.driver, d.note, d.sale_id, s.no, s.area, s.address, c.name as customer from deliveries d join sales s on s.id = d.sale_id join parties c on c.id = s.customer_id where $where order by d.date desc, d.id desc", $p);
+        $rows = Khata::rows("select d.id, d.date, d.vehicle, d.driver, d.driver_phone, d.fare, d.note, d.sale_id, d.created_at as at, s.no, s.date as sale_date, s.area, coalesce(d.address, s.address) as address, c.name as customer, c.phone from deliveries d join sales s on s.id = d.sale_id join parties c on c.id = s.customer_id where $where order by d.date desc, d.id desc", $p);
         $items = [];
         foreach (array_chunk(array_column($rows, 'id'), 500) as $ids) {
             foreach (Khata::rows('select delivery_id, type, qty from delivery_items where delivery_id in ('.Khata::marks($ids).')', $ids) as $i) {
                 $items[$i['delivery_id']][] = ['type' => $i['type'], 'qty' => $i['qty']];
             }
         }
-        return array_map(fn ($d) => $d + ['items' => $items[$d['id']] ?? []], $rows);
+        $money = auth()->user()->role !== 'employee';
+        return array_map(fn ($d) => ['fare' => $money ? $d['fare'] : null] + $d + ['items' => $items[$d['id']] ?? []], $rows);
     }
 
     /** Bricks of a sale that are not delivered yet, by type. */
@@ -85,15 +87,16 @@ class FieldController extends Controller
         return $left;
     }
 
-    public static function deliver(int $sale, string $date, array $items, ?string $vehicle, ?string $driver = null, ?string $note = null): void
+    public static function deliver(int $sale, string $date, array $items, ?string $vehicle, ?string $driver = null, ?string $note = null, array $more = []): ?int
     {
         if (! $items = array_filter($items, fn ($n) => $n > 0)) {
-            return;
+            return null;
         }
-        $id = DB::table('deliveries')->insertGetId(Khata::stamp(['sale_id' => $sale, 'date' => $date, 'vehicle' => $vehicle, 'driver' => $driver, 'note' => $note]));
+        $id = DB::table('deliveries')->insertGetId(Khata::stamp(['sale_id' => $sale, 'date' => $date, 'vehicle' => $vehicle, 'driver' => $driver, 'note' => $note] + $more));
         foreach ($items as $type => $n) {
             DB::table('delivery_items')->insert(['delivery_id' => $id, 'type' => $type, 'qty' => $n]);
         }
+        return $id;
     }
 
     public function index()
@@ -105,6 +108,70 @@ class FieldController extends Controller
             $wait[] = $s + ['left' => array_map(fn ($t, $n) => ['type' => (string) $t, 'qty' => $n], array_keys($left), $left)];
         }
         return ['waiting' => $wait, 'rows' => self::deliveries('d.date between ? and ?', Khata::span())];
+    }
+
+    /** What was delivered between two days, and what each challan still has left. */
+    public function delivered(Request $r)
+    {
+        $from = Input::isDate($r->query('from')) ? $r->query('from') : today()->toDateString();
+        $to = Input::isDate($r->query('to')) ? $r->query('to') : $from;
+        $rows = self::deliveries('d.date between ? and ?', [$from, $to]);
+        $sales = array_values(array_unique(array_column($rows, 'sale_id')));
+        $left = $sales ? array_column(Khata::rows('select s.id, '.Khata::SALE_QTY.' as qty, '.Khata::SALE_GONE.' as delivered from sales s where s.id in ('.Khata::marks($sales).')', $sales), null, 'id') : [];
+        return ['from' => $from, 'to' => $to, 'rows' => array_map(fn ($d) => $d + ['bought' => $left[$d['sale_id']]['qty'], 'left' => $left[$d['sale_id']]['qty'] - $left[$d['sale_id']]['delivered']], $rows)];
+    }
+
+    /** Challans with bricks still to deliver. Money is shown to the office only. */
+    public function pending(Request $r)
+    {
+        $in = new Input($r);
+        $money = $r->user()->role !== 'employee';
+        [$where, $p] = [Khata::SALE_QTY.' > '.Khata::SALE_GONE, []];
+        foreach ([['s.date >= ?', 'from'], ['s.date <= ?', 'to'], ['s.deliver_on <= ?', 'by'], ['s.id = ?', 'sale']] as [$sql, $k]) {
+            $v = $k === 'sale' ? $in->id('sale') : (Input::isDate($r->query($k)) ? $r->query($k) : null);
+            if ($v) {
+                $where .= " and $sql";
+                $p[] = $v;
+            }
+        }
+        if (($q = $in->str('q', 80)) !== '') {
+            $where .= ' and (s.no like ? or c.name like ? or c.phone like ? or s.address like ? or s.area like ?)';
+            array_push($p, ...array_fill(0, 5, '%'.addcslashes($q, '%_\\').'%'));
+        }
+        $rows = Khata::rows('select s.id, s.no, s.date, s.area, s.address, s.note, s.deliver_on, c.name as customer, c.phone, '.($money ? 's.total - '.Khata::SALE_PAID : 'null')." as due from sales s join parties c on c.id = s.customer_id where $where order by coalesce(s.deliver_on, '9999-12-31'), s.date, s.id limit 1000", $p);
+        $types = [];
+        foreach (array_chunk(array_column($rows, 'id'), 500) as $ids) {
+            $m = Khata::marks($ids);
+            foreach (Khata::rows("select x.sale_id, x.type, sum(x.qty) as qty, sum(x.gone) as delivered from (select sale_id, type, qty, 0 as gone from sale_items where sale_id in ($m)
+                union all select d.sale_id, i.type, 0, i.qty from delivery_items i join deliveries d on d.id = i.delivery_id where d.sale_id in ($m)) x group by x.sale_id, x.type", [...$ids, ...$ids]) as $t) {
+                $types[$t['sale_id']][] = ['type' => $t['type'], 'qty' => $t['qty'], 'delivered' => $t['delivered'], 'left' => $t['qty'] - $t['delivered']];
+            }
+        }
+        return ['today' => today()->toDateString(), 'smsReady' => Sms::ready(), 'rows' => array_map(fn ($s) => $s + ['types' => $types[$s['id']] ?? []], $rows)];
+    }
+
+    public function showDelivery(int $id)
+    {
+        $d = self::deliveries('d.id = ?', [$id])[0] ?? abort(404);
+        return ['delivery' => $d + ['left' => array_filter(self::left($d['sale_id']), fn ($n) => $n > 0)], 'mobile' => Sms::mobile($d['phone']), 'message' => self::message($d)];
+    }
+
+    private static function message(array $d): string
+    {
+        $left = array_sum(array_filter(self::left($d['sale_id']), fn ($n) => $n > 0));
+        return Sms::text('delivery', ['name' => $d['customer'], 'qty' => Khata::num(array_sum(array_column($d['items'], 'qty'))), 'no' => $d['no'], 'left' => Khata::num($left), 'date' => date('d-m-Y', strtotime($d['date']))]);
+    }
+
+    public function planDelivery(Request $r)
+    {
+        $in = new Input($r);
+        $on = $in->str('deliver_on') === '' ? null : $in->date('deliver_on');
+        return Khata::save(function () use ($in, $on) {
+            $s = Khata::find('sales', $in->id('sale_id'), 'Sale not found.');
+            DB::table('sales')->where('id', $s->id)->update(['deliver_on' => $on, 'updated_at' => now()]);
+            Khata::log('changed', 'delivery date', "Challan $s->no".($on ? ', '.Khata::day($on) : ''));
+            return Khata::ok('Saved.');
+        });
     }
 
     public function saveDelivery(Request $r)
@@ -121,7 +188,14 @@ class FieldController extends Controller
         if (! $items) {
             throw new Problem('Enter how many bricks were delivered.');
         }
-        return Khata::save(function () use ($in, $date, $items) {
+        $office = $r->user()->role !== 'employee';
+        $next = $in->str('deliver_on') === '' ? null : $in->date('deliver_on');
+        $fare = $office ? (round($in->num('fare', 'Vehicle fare') ?? 0, 2) ?: null) : null;
+        $payFare = $fare && $in->str('fare_paid') === 'on';
+        $answer = DB::transaction(function () use ($r, $in, $date, $items, $next, $fare, $payFare) {
+            if ($payFare) {
+                Khata::checkOpen($date);
+            }
             $s = Khata::find('sales', $in->id('sale_id'), 'Sale not found.');
             $left = self::left($s->id);
             foreach ($items as $type => $n) {
@@ -129,16 +203,31 @@ class FieldController extends Controller
                     throw new Problem('Only :n :name bricks are left to deliver on this challan.', ['n' => Khata::num(max(0, $left[$type] ?? 0)), 'name' => __((string) $type)]);
                 }
             }
-            self::deliver($s->id, $date, $items, $in->opt('vehicle', 60), $in->opt('driver', 120), $in->opt('note'));
+            $entry = $payFare ? DB::table('entries')->insertGetId(Khata::stamp(['date' => $date, 'kind' => 'out', 'category' => 'transport', 'particulars' => __('Vehicle fare, challan :no', ['no' => $s->no]), 'amount' => $fare])) : null;
+            $id = self::deliver($s->id, $date, $items, $in->opt('vehicle', 60), $in->opt('driver', 120), $in->opt('note'), ['address' => $in->opt('address'), 'driver_phone' => $in->opt('driver_phone', 30), 'fare' => $fare, 'entry_id' => $entry]);
+            $more = array_filter(self::left($s->id), fn ($n) => $n > 0);
+            if (! $more || $r->has('deliver_on')) {
+                DB::table('sales')->where('id', $s->id)->update(['deliver_on' => $more ? $next : null]);
+            }
             Khata::log('added', 'delivery', Khata::day($date).": challan $s->no, ".Khata::num(array_sum($items)).' pcs');
-            return Khata::ok('Delivery saved.');
-        });
+            return Khata::ok('Delivery saved.') + ['id' => $id, 'party' => $s->customer_id];
+        }, 3);
+        $out = ['ok' => $answer['ok']];
+        if ($office && $in->str('sms') === 'on' && Sms::ready()) {
+            $out = Sms::after($out, $answer['party'], $this->showDelivery($answer['id'])['message']);
+        }
+        $go = ['print' => "/deliveries/{$answer['id']}?print=1", 'new' => '/deliveries/new?saved='.$answer['id'], 'list' => "/deliveries?from=$date"][$in->str('then')] ?? null;
+        return $out + ($go ? ['go' => $go] : []);
     }
 
     public function deleteDelivery(Request $r)
     {
         return Khata::save(function () use ($r) {
             $d = Khata::find('deliveries', (new Input($r))->id(), 'Already deleted.');
+            if ($d->entry_id) { // the fare that was paid from cash goes with it
+                Khata::checkOpen(DB::table('entries')->where('id', $d->entry_id)->value('date'));
+                DB::table('entries')->where('id', $d->entry_id)->delete();
+            }
             $d->items = DB::table('delivery_items')->where('delivery_id', $d->id)->get(['type', 'qty']);
             DB::table('deliveries')->where('id', $d->id)->delete();
             Khata::log('deleted', 'delivery', Khata::day($d->date), $d);

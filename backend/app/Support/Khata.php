@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 /** Shared rules of the book: reading rows, balances, closed days, people and the activity log. */
 class Khata
 {
-    private const NUMBERS = ['id', 'party_id', 'sale_id', 'customer_id', 'amount', 'qty', 'rate', 'total', 'transport', 'discount', 'paid', 'got', 'billed', 'sold', 'prev', 'ordered', 'delivered', 'stock', 'low_level', 'bricks', 'round_id', 'material_id', 'due', 'v', 'i', 'o', 'n', 'plus', 'minus', 'counted', 'computed', 'headcount', 'cost', 'roj', 'mistree', 'spent', 'owner', 'bal'];
+    private const NUMBERS = ['id', 'party_id', 'sale_id', 'customer_id', 'amount', 'qty', 'rate', 'total', 'transport', 'discount', 'paid', 'got', 'billed', 'sold', 'prev', 'ordered', 'delivered', 'stock', 'low_level', 'bricks', 'round_id', 'material_id', 'due', 'v', 'i', 'o', 'n', 'plus', 'minus', 'counted', 'computed', 'headcount', 'cost', 'roj', 'mistree', 'spent', 'owner', 'bal', 'fare', 'deduction', 'gross', 'payment', 'due_before', 'entry_id', 'bill_id', 'goods', 'advance', 'waiting'];
 
     /** MySQL sends decimals as text. This turns them into real numbers. */
     public static function rows(string $sql, array $p = []): array
@@ -44,11 +44,16 @@ class Khata
         return implode(',', array_fill(0, count($list), '?'));
     }
 
-    public const ENTRY = 'select e.id, e.date, e.kind, e.account, e.category, e.party_id, e.particulars, e.amount, e.pay_type, e.qty, e.unit, e.sale_id, e.note, e.source,
+    public const ENTRY = 'select e.id, e.date, e.kind, e.account, e.category, e.party_id, e.particulars, e.amount, e.pay_type, e.qty, e.unit, e.sale_id, e.note, e.source, e.created_at as at,
         c.name as category_name, p.name as party_name, p.type as party_type, s.no as sale_no
         from entries e join categories c on c.id = e.category left join parties p on p.id = e.party_id left join sales s on s.id = e.sale_id';
 
-    public const SALE_PAID = "coalesce((select sum(case when kind='in' then amount else -amount end) from entries where sale_id = s.id), 0)";
+    /** Payments written on the challan, and parts of the customer's other receipts set against it. */
+    public const SALE_PAID = "(coalesce((select sum(case when kind='in' then amount else -amount end) from entries where sale_id = s.id), 0) + coalesce((select sum(amount) from allocations where sale_id = s.id), 0))";
+
+    public const SALE_QTY = 'coalesce((select sum(qty) from sale_items where sale_id = s.id), 0)';
+
+    public const SALE_GONE = 'coalesce((select sum(i.qty) from delivery_items i join deliveries d on d.id = i.delivery_id where d.sale_id = s.id), 0)';
 
     /** Cash in hand before a date. */
     public static function opening(string $date): float
