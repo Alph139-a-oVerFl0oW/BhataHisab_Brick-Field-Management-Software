@@ -41,11 +41,11 @@ class WorkController extends Controller
             }
             $party = Khata::party($in->str('party', 120), $cat->party_type) ?? throw new Problem('Enter who the bill is from.');
             $text = $in->opt('description') ?? $cat->name;
-            DB::table('bills')->insert(Khata::stamp(['date' => $date, 'party_id' => $party, 'category' => $cat->id, 'description' => $text, 'qty' => $qty ?: null, 'unit' => $qty ? $in->opt('unit', 20) : null,
+            $bill = DB::table('bills')->insertGetId(Khata::stamp(['date' => $date, 'party_id' => $party, 'category' => $cat->id, 'description' => $text, 'qty' => $qty ?: null, 'unit' => $qty ? $in->opt('unit', 20) : null,
                 'rate' => $rate, 'amount' => $amount, 'transport' => $transport, 'market' => $in->opt('market')]));
-            $pay = fn ($p, $t, $a, $type) => DB::table('entries')->insert(Khata::stamp(['date' => $date, 'kind' => 'out', 'category' => $cat->id, 'party_id' => $p, 'particulars' => mb_substr($t, 0, 300), 'amount' => $a, 'pay_type' => $type]));
+            $pay = fn ($p, $t, $a, $type, $for = null) => DB::table('entries')->insert(Khata::stamp(['date' => $date, 'kind' => 'out', 'category' => $cat->id, 'party_id' => $p, 'particulars' => mb_substr($t, 0, 300), 'amount' => $a, 'pay_type' => $type, 'bill_id' => $for]));
             if ($paid) {
-                $pay($party, $text, $paid, 'bill');
+                $pay($party, $text, $paid, 'bill', $bill);
             }
             if ($rentPaid) {
                 $pay(null, "Vehicle rent: $text", $transport, null);
@@ -57,12 +57,17 @@ class WorkController extends Controller
 
     public function deleteBill(Request $r)
     {
-        return Khata::save(function () use ($r) {
+        $files = [];
+        $answer = Khata::save(function () use ($r, &$files) {
             $b = Khata::find('bills', (new Input($r))->id(), 'Already deleted.');
+            $files = DB::table('documents')->where('bill_id', $b->id)->pluck('file')->all();
+            DB::table('documents')->where('bill_id', $b->id)->delete();
             DB::table('bills')->where('id', $b->id)->delete();
             Khata::log('deleted', 'bill', Khata::day($b->date).": $b->description, ".Khata::tk($b->amount), $b);
             return Khata::ok('Bill deleted.');
         });
+        PaymentController::removeFiles($files);
+        return $answer;
     }
 
     public function production()
@@ -82,9 +87,28 @@ class WorkController extends Controller
         ];
     }
 
+    /** The load khata: bricks taken into the kiln, or out of it, round by round. */
+    public function loads(Request $r)
+    {
+        $stage = $r->query('stage') === 'unloaded' ? 'unloaded' : 'loaded';
+        $round = ctype_digit((string) $r->query('round')) ? (int) $r->query('round') : null;
+        [$a, $b] = Khata::span();
+        $from = Input::isDate($r->query('from')) ? $r->query('from') : $a;
+        $to = Input::isDate($r->query('to')) ? $r->query('to') : $b;
+        $where = 'r.stage = ? and r.date between ? and ?'.($round !== null ? ' and coalesce(r.round_id, 0) = ?' : '');
+        $p = [$stage, $from, $to, ...($round !== null ? [$round] : [])];
+        return [
+            'rows' => Khata::rows("select r.id, r.date, r.stage, r.qty, r.brick_type, r.note, r.round_id, p.name as party, p.type as party_type, o.name as round from production r left join parties p on p.id = r.party_id left join rounds o on o.id = r.round_id where $where order by r.date desc, r.id desc limit 1000", $p),
+            'totals' => Khata::rows("select coalesce(r.round_id, 0) as round_id, o.name as round, sum(r.qty) as qty, min(r.date) as first, max(r.date) as last from production r left join rounds o on o.id = r.round_id where $where group by coalesce(r.round_id, 0), o.name order by last desc", $p),
+            'rounds' => Khata::rows('select id, name from rounds order by start_date desc, id desc limit 60'),
+            'kiln' => Khata::stock()['kiln'], 'raw' => Khata::stock()['raw'],
+        ];
+    }
+
     public function saveProduction(Request $r)
     {
         $in = new Input($r);
+        $id = $in->id();
         $date = $in->date();
         $stage = $in->str('stage');
         $n = round($in->amount('qty', 'Quantity'));
@@ -92,11 +116,22 @@ class WorkController extends Controller
         if ($n < 1) {
             throw new Problem('Quantity must be more than 0.');
         }
-        return Khata::save(function () use ($in, $date, $stage, $n, $title) {
+        $office = $r->user()->role !== 'employee';
+        if (! $office && ($id || $in->str('new_round') !== '')) {
+            throw new Problem('Ask the manager to change a record or start a round.');
+        }
+        return Khata::save(function () use ($in, $id, $date, $stage, $n, $title) {
+            $old = $id ? Khata::find('production', $id, 'Already deleted.') : null;
+            if ($name = $in->opt('new_round', 60)) {
+                $round = DB::table('rounds')->where('name', $name)->value('id') ?? DB::table('rounds')->insertGetId(['name' => $name, 'start_date' => $date, 'created_at' => now(), 'updated_at' => now()]);
+            } else {
+                $round = $in->id('round_id') ? Khata::find('rounds', $in->id('round_id'), 'That round was not found.')->id : null;
+            }
             $team = ['made' => 'majee', 'loaded' => 'load', 'unloaded' => 'unload', 'burned' => 'fire'][$stage] ?? 'other';
-            DB::table('production')->insert(Khata::stamp(['date' => $date, 'stage' => $stage, 'qty' => $n, 'party_id' => Khata::party($in->str('party', 120), $team), 'note' => $in->opt('note'),
-                'round_id' => $in->id('round_id') ? Khata::find('rounds', $in->id('round_id'), 'That round was not found.')->id : null, 'brick_type' => in_array($stage, ['unloaded', 'ready_damaged']) ? $in->opt('brick_type', 60) : null]));
-            Khata::log('added', 'production', Khata::day($date).": $title, ".Khata::num($n).' pcs');
+            $row = ['date' => $date, 'stage' => $stage, 'qty' => $n, 'party_id' => Khata::party($in->str('party', 120), $team), 'note' => $in->opt('note'),
+                'round_id' => $round, 'brick_type' => in_array($stage, ['unloaded', 'ready_damaged']) ? $in->opt('brick_type', 60) : null];
+            $id ? DB::table('production')->where('id', $id)->update($row + ['updated_at' => now()]) : DB::table('production')->insert(Khata::stamp($row));
+            Khata::log($id ? 'changed' : 'added', 'production', Khata::day($date).": $title, ".Khata::num($n).' pcs', $old);
             return Khata::ok(':n bricks saved.', ['n' => Khata::num($n)]);
         });
     }

@@ -9,11 +9,18 @@ return [
     'sms_key' => env('SMS_API_KEY'),
     'sms_template' => 'প্রিয় {name}, {company}-এ আপনার বাকি {due} টাকা। অনুগ্রহ করে পরিশোধ করুন। ধন্যবাদ।',
 
+    // Texts to customers after a record is saved. The CEO can change them in Settings.
+    'sms_texts' => [
+        'receipt' => 'প্রিয় {name}, আপনার {amount} টাকা জমা হয়েছে ({date})। বাকি আছে {due} টাকা। {company}',
+        'advance' => 'প্রিয় {name}, আপনার অগ্রিম {amount} টাকা জমা হয়েছে ({date}), রসিদ {no}। {company}',
+        'delivery' => 'প্রিয় {name}, চালান {no} থেকে {qty} টি ইট ডেলিভারি হয়েছে ({date})। বাকি আছে {left} টি। {company}',
+    ],
+
     // Protects the address that updates the database after a deploy
     'deploy_key' => env('DEPLOY_KEY'),
 
     // Shown at /api/status, to see which version the hosting runs
-    'version' => '2026-12-24.2',
+    'version' => '2026-12-27.1',
 
     'roles' => ['ceo', 'manager', 'accountant', 'employee'],
 

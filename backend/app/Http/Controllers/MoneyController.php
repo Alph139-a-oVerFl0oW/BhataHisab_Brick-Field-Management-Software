@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Customer;
 use App\Support\Input;
 use App\Support\Khata;
 use App\Support\Problem;
+use App\Support\Sms;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -58,16 +60,19 @@ class MoneyController extends Controller
 
     public function areas()
     {
-        return ['rows' => Khata::rows("select coalesce(s.area,'') as area, count(*) as n, coalesce(sum(i.q),0) as bricks, sum(s.total) as total, sum(coalesce(e.v,0)) as paid from sales s
+        return ['rows' => Khata::rows("select coalesce(s.area,'') as area, count(*) as n, coalesce(sum(i.q),0) as bricks, sum(s.total) as total, sum(coalesce(e.v,0) + coalesce(a.v,0)) as paid from sales s
             left join (select sale_id, sum(qty) as q from sale_items group by sale_id) i on i.sale_id = s.id
             left join (select sale_id, sum(case when kind='in' then amount else -amount end) as v from entries where sale_id is not null group by sale_id) e on e.sale_id = s.id
+            left join (select sale_id, sum(amount) as v from allocations group by sale_id) a on a.sale_id = s.id
             where s.date between ? and ? group by coalesce(s.area,'') order by total desc", Khata::span())];
     }
 
     private function dueRows(): array
     {
-        return Khata::rows("select p.id, p.name, p.phone, p.place, min(x.date) as since, sum(x.due) as due, count(*) as n, (select max(created_at) from sms_log where party_id = p.id and sent = 1) as reminded
-            from (select s.customer_id, s.date, s.total - ".Khata::SALE_PAID.' as due from sales s) x join parties p on p.id = x.customer_id where x.due > 0 group by p.id, p.name, p.phone, p.place order by due desc');
+        $advance = Customer::advances();
+        $rows = Khata::rows("select p.id, p.name, p.phone, p.place, p.pay_on, p.due_note, sum(x.wait) as waiting, min(x.date) as since, sum(x.due) as due, count(*) as n, (select max(created_at) from sms_log where party_id = p.id and sent = 1) as reminded
+            from (select s.customer_id, s.date, s.total - ".Khata::SALE_PAID.' as due, '.Khata::SALE_QTY.' - '.Khata::SALE_GONE.' as wait from sales s) x join parties p on p.id = x.customer_id where x.due > 0 group by p.id, p.name, p.phone, p.place, p.pay_on, p.due_note order by due desc');
+        return array_map(fn ($r) => $r + ['advance' => $advance[$r['id']] ?? 0], $rows);
     }
 
     private function text(array $row): string
@@ -76,16 +81,10 @@ class MoneyController extends Controller
         return strtr($set['smsTemplate'], ['{name}' => $row['name'], '{company}' => $set['company'], '{due}' => Khata::num($row['due'])]);
     }
 
-    public static function mobile(?string $p): ?string
-    {
-        $d = preg_replace('/\D/', '', strtr((string) $p, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']));
-        return preg_match('/^(?:88)?(01[3-9]\d{8})$/', $d, $m) ? '88'.$m[1] : null;
-    }
-
     /** Dues of every season, because an old due is still a due. */
     public function dues()
     {
-        return ['ready' => (bool) config('brickfield.sms_key'), 'rows' => array_map(fn ($r) => ['mobile' => self::mobile($r['phone']), 'message' => $this->text($r)] + $r, $this->dueRows())];
+        return ['today' => today()->toDateString(), 'ready' => (bool) config('brickfield.sms_key'), 'rows' => array_map(fn ($r) => ['mobile' => Sms::mobile($r['phone']), 'message' => $this->text($r)] + $r, $this->dueRows())];
     }
 
     public function sms(Request $r)
@@ -100,7 +99,7 @@ class MoneyController extends Controller
             if (! in_array($row['id'], $ids, true)) {
                 continue;
             }
-            $to = self::mobile($row['phone']);
+            $to = Sms::mobile($row['phone']);
             // One reminder a day at most, even if the button is pressed twice
             if (! $to || ! cache()->add("sms:{$row['id']}", 1, 86400)) {
                 $skipped++;

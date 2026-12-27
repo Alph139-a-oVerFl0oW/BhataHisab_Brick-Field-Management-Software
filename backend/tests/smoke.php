@@ -138,5 +138,91 @@ $check('nobody can create a second CEO', $api('POST', 'users', ['name' => 'Two',
 $check('nobody can be made CEO', $api('POST', 'users', ['id' => DB::table('users')->where('username', 'karim@field.com')->value('id'), 'name' => 'New', 'role' => 'ceo'])[0], 422);
 $check('the CEO cannot remove themselves', $api('POST', 'users/delete', ['id' => DB::table('users')->where('username', 'boss')->value('id')])[0], 422);
 
+// ---- challans, deliveries, dues, advances, payments and loads (December 2026)
+$token = $boss;
+$date = '2026-12-20';
+[, $x] = $api('POST', 'sales', ['date' => $date, 'no' => 'A1', 'party' => 'Selim', 'phone' => '01812345678', 'item_type' => ['No. 1', 'No. 2'], 'item_qty' => ['2000', '1000'], 'item_rate' => ['10000', '8000'], 'transport' => '1000', 'discount' => '500', 'paid' => '8500', 'deliver_on' => '2026-12-22', 'pay_on' => '2026-12-25']);
+$a1 = (int) basename($x['go']);
+$selim = DB::table('parties')->where('name', 'Selim')->value('id');
+$due = fn () => array_column($api('GET', 'dues')[1]['rows'], 'due', 'name')['Selim'] ?? 0;
+$inHand = fn () => $api('GET', 'cashbook', ['date' => '2027-01-31'])[1]['opening'];
+[, $c] = $api('GET', 'challans', ['list' => 'today', 'from' => $date]);
+$check('the challans of one day', [array_column($c['rows'], 'no'), $c['sum']['total'], $c['sum']['due'], array_column($c['types'], 'amount', 'type')], [['A1'], 28500, 20000, ['No. 1' => 20000, 'No. 2' => 8000]]);
+$check('challans waiting for bricks', array_column($api('GET', 'challans', ['list' => 'waiting'])[1]['rows'], 'no'), ['A1', '1']);
+$check('challans are found by phone', $api('GET', 'challans', ['q' => '০১৮১২'])[1]['sum']['n'], 1);
+$check('a search finds nothing it should not', $api('GET', 'challans', ['q' => '%'])[1]['sum']['n'], 0);
+
+$before = $inHand();
+[, $x] = $api('POST', 'deliveries', ['sale_id' => $a1, 'date' => $date, 'item_type' => ['No. 1', 'No. 2'], 'item_qty' => ['500', '1000'], 'vehicle' => 'T-1', 'driver' => 'Jamal', 'driver_phone' => '019', 'fare' => '700', 'fare_paid' => 'on', 'deliver_on' => '2026-12-23', 'then' => 'print']);
+$del = (int) basename(parse_url($x['go'], PHP_URL_PATH));
+$check('a delivery can go straight to printing', $x['go'], "/deliveries/$del?print=1");
+$check('the fare leaves the cash book', $inHand(), $before - 700);
+[, $w] = $api('GET', 'deliveries/pending', ['by' => '2026-12-23']);
+$check('deliveries planned up to a day', [array_column($w['rows'], 'no'), array_column($w['rows'][0]['types'], 'left', 'type')], [['A1'], ['No. 1' => 1500, 'No. 2' => 0]]);
+[, $w] = $api('GET', 'deliveries/done', ['from' => $date]);
+$check('deliveries of a day', [$w['rows'][0]['bought'], $w['rows'][0]['left'], $w['rows'][0]['fare']], [3000, 1500, 700]);
+$check('the slip shows what is left', $api('GET', "deliveries/$del")[1]['delivery']['left'], ['No. 1' => 1500]);
+$api('POST', 'deliveries/delete', ['id' => $del]);
+$check('removing it gives the fare back', $inHand(), $before);
+
+$api('POST', 'sales', ['date' => '2026-12-21', 'no' => 'A2', 'party' => 'Selim', 'item_type' => ['No. 1'], 'item_qty' => ['1000'], 'item_rate' => ['10000']]);
+$check('two challans are owed', $due(), 30000);
+[, $x] = $api('POST', 'receipts/due', ['party_id' => $selim, 'date' => '2026-12-21', 'amount' => '25000', 'pay_on' => '2026-12-30', 'then' => 'print']);
+$rec = (int) basename(parse_url($x['go'], PHP_URL_PATH));
+$check('a due is collected', [$due(), DB::table('entries')->where('party_id', $selim)->where('receipt', 'due')->count(), $inHand()], [5000, 1, $before + 25000]);
+[, $x] = $api('GET', "receipts/$rec");
+$check('the oldest challan is paid first', [array_column($x['receipt']['challans'], 'amount', 'no'), $x['receipt']['due_before'], $x['due']], [['A1' => 20000, 'A2' => 5000], 30000, 5000]);
+$check('the challan shows the payment', $api('GET', "sales/$a1")[1]['payments'][1]['amount'], 20000);
+$check('the promise is kept', DB::table('parties')->where('id', $selim)->value('pay_on'), '2026-12-30');
+$check('collections of the day', array_column($api('GET', 'receipts', ['kind' => 'due', 'from' => '2026-12-21', 'to' => '2026-12-21'])[1]['rows'], 'amount'), [25000]);
+$api('POST', 'entries', ['id' => $rec, 'date' => '2026-12-21', 'kind' => 'in', 'category' => 'sale', 'party' => 'Selim (Customer)', 'particulars' => 'Due', 'amount' => '21000']);
+$check('a corrected receipt corrects the due', $due(), 9000);
+$api('POST', 'receipts/due', ['party_id' => $selim, 'date' => '2026-12-22', 'amount' => '10000']);
+$check('more than the due becomes an advance', [$due(), DB::table('parties')->where('id', $selim)->value('pay_on'), ((array) $api('GET', 'options')[1]['advances'])[$selim]], [0, null, 1000]);
+$check('nothing more can be collected', $api('POST', 'receipts/due', ['party_id' => $selim, 'date' => '2026-12-22', 'amount' => '5'])[0], 422);
+$api('POST', 'receipts/advance', ['party' => 'Selim', 'date' => '2026-12-22', 'amount' => '4000', 'note' => 'x']);
+$check('an advance is on its own list', array_column($api('GET', 'receipts', ['kind' => 'advance', 'from' => '2026-12-22'])[1]['rows'], 'v'), [4000]);
+$cash = $inHand();
+$api('POST', 'sales', ['date' => '2026-12-22', 'no' => 'A3', 'party' => 'Selim', 'item_type' => ['No. 1'], 'item_qty' => ['1000'], 'item_rate' => ['10000'], 'paid' => '2000', 'use_advance' => 'on']);
+$check('the advance pays a new challan without moving cash', [$due(), $inHand()], [3000, $cash + 2000]);
+$check('the advance is used up', (array) $api('GET', 'options')[1]['advances'], []);
+$bal = fn () => array_values(array_filter($api('GET', 'parties')[1]['rows'], fn ($p) => $p['name'] === 'Selim'))[0];
+$check('the ledger agrees with the due', $bal()['sold'] - $bal()['got'], 3000);
+$check('the areas page agrees too', array_sum(array_column($api('GET', 'areas')[1]['rows'], 'total')) - array_sum(array_column($api('GET', 'areas')[1]['rows'], 'paid')), 38000);
+$check('the day is summed up', array_column($api('GET', 'cashbook', ['date' => '2026-12-22'])[1]['summary'], 'v', 't'), ['due' => 10000, 'advance' => 4000, 'sale' => 2000]);
+
+$cash = $inHand();
+$png = base64_encode("\x89PNG\r\n\x1a\nxxxx");
+$check('a payment with a bill', $api('POST', 'payments', ['date' => $date, 'category' => 'load', 'party' => 'Babul', 'text' => 'Loading', 'qty' => '10000', 'unit' => 'pcs', 'rate' => '500', 'gross' => '5000', 'deduction' => '200', 'payment' => '3000', 'document' => $png, 'document_name' => 'a/b.png'])[0], 200);
+[, $x] = $api('GET', 'payments', ['from' => $date]);
+$row = $x['rows'][0];
+$babul = DB::table('parties')->where('name', 'Babul')->value('id');
+$check('the payment khata', [$row['gross'], $row['deduction'], $row['payment'], $x['total'], $x['balances'][$babul], $inHand()], [5000, 200, 3000, 3000, 1800, $cash - 3000]);
+$check('the document opens', [$api('GET', 'documents/'.$row['docs'][0]['id'])[1]['data'], $row['docs'][0]['name']], [$png, 'a b.png']);
+$check('a web page is not a document', $api('POST', 'payments', ['date' => $date, 'category' => 'load', 'party' => 'Babul', 'payment' => '1', 'document' => base64_encode('<script>')])[0], 422);
+$file = storage_path('app/private/documents/'.DB::table('documents')->value('file'));
+$api('POST', 'payments', ['entry_id' => $row['entry_id'], 'bill_id' => $row['bill_id'], 'date' => $date, 'category' => 'load', 'party' => 'Babul', 'text' => 'Loading', 'gross' => '5000', 'payment' => '5000']);
+$check('a payment is corrected in place', [DB::table('bills')->where('party_id', $babul)->count(), $api('GET', 'payments', ['from' => $date])[1]['balances'][$babul], is_file($file)], [1, 0, true]);
+$api('POST', 'payments/delete', ['entry_id' => $row['entry_id'], 'bill_id' => $row['bill_id']]);
+$check('and removed with its document', [$inHand(), DB::table('documents')->count(), is_file($file)], [$cash, 0, false]);
+
+$api('POST', 'production', ['date' => $date, 'stage' => 'loaded', 'qty' => '700', 'new_round' => 'Round 7', 'party' => 'Babul']);
+[, $x] = $api('GET', 'loads', ['from' => $date, 'to' => $date]);
+$check('a load starts its round', [$x['totals'][0]['round'], $x['totals'][0]['qty']], ['Round 7', 700]);
+$api('POST', 'production', ['id' => $x['rows'][0]['id'], 'date' => $date, 'stage' => 'loaded', 'qty' => '800', 'round_id' => $x['rows'][0]['round_id']]);
+$check('a load is corrected', $api('GET', 'loads', ['round' => $x['rows'][0]['round_id']])[1]['totals'][0]['qty'], 800);
+
+$api('POST', 'users', ['name' => 'Field', 'username' => 'field1', 'password' => 'password-1', 'role' => 'employee', 'item_access' => ['deliveries', 'production', 'sales', 'cash', 'dues']]);
+$token = $user('field1');
+[, $w] = $api('GET', 'deliveries/pending');
+$check('employees see no money on deliveries', array_filter(array_column($w['rows'], 'due')), []);
+$api('POST', 'deliveries', ['sale_id' => $a1, 'date' => $date, 'item_type' => ['No. 1'], 'item_qty' => ['100'], 'fare' => '900', 'fare_paid' => 'on']);
+$check('and cannot take a fare from cash', [DB::table('deliveries')->where('sale_id', $a1)->value('fare'), DB::table('entries')->where('amount', 900)->count()], [null, 0]);
+foreach (['payments', 'receipts/due', 'receipts/advance', 'receipts/settle', 'dues/promise', 'payments/delete', 'documents/delete', 'deliveries/plan'] as $path) {
+    $check("employees cannot write to $path", $api('POST', $path, ['id' => '1'])[0], 403);
+}
+$check('employees cannot change a load', $api('POST', 'production', ['id' => '1', 'date' => $date, 'stage' => 'loaded', 'qty' => '1'])[0], 422);
+$token = $boss;
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);
