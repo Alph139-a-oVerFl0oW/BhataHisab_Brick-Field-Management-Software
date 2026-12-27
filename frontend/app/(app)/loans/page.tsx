@@ -21,7 +21,7 @@ export default async function Loans() {
       {!rows.length && <p className="empty">{empty}</p>}</section>
   );
   return (
-    <div className="stack"><ListHead title={tr('Loans (dena-paona)')} sub={tr('Money you lent, and money you borrowed.')}>
+    <div className="stack"><ListHead title={tr('Loans')} sub={tr('Money you lent, and money you borrowed.')}>
       {edit && <Popup label={tr('Borrowed money')} title={tr('Money borrowed')} look="btn soft" icon={<ArrowDownLeft size={18} aria-hidden />}><LoanForm kind="loan_in" people={options.parties} today={today} /></Popup>}
       {edit && <Popup label={tr('Lent money')} title={tr('Money lent')} icon={<ArrowUpRight size={18} aria-hidden />}><LoanForm kind="loan_given" people={options.parties} today={today} /></Popup>}</ListHead>
       <dl className="figures trio"><div className="fig good"><i><ArrowUpRight size={22} aria-hidden /></i><div><dt>{tr('You will get')}</dt><dd className="good">{tk(sum(theirs))}</dd></div></div><div className="fig warn"><i><ArrowDownLeft size={22} aria-hidden /></i><div><dt>{tr('You owe')}</dt><dd>{tk(sum(ours))}</dd></div></div><div className="fig"><i><Scale size={22} aria-hidden /></i><div><dt>{tr('Difference')}</dt><dd className={net < 0 ? 'bad' : ''}>{tk(net)}<span className="sub">{net < 0 ? tr('you owe more') : net > 0 ? tr('you will get more') : ''}</span></dd></div></div></dl>
