@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 /** Shared rules of the book: reading rows, balances, closed days, people and the activity log. */
 class Khata
 {
-    private const NUMBERS = ['id', 'party_id', 'sale_id', 'customer_id', 'amount', 'qty', 'rate', 'total', 'transport', 'discount', 'paid', 'got', 'billed', 'sold', 'prev', 'ordered', 'delivered', 'stock', 'low_level', 'bricks', 'round_id', 'material_id', 'due', 'v', 'i', 'o', 'n', 'plus', 'minus', 'counted', 'computed', 'headcount', 'cost', 'roj', 'mistree', 'spent', 'owner', 'bal', 'fare', 'deduction', 'gross', 'payment', 'due_before', 'entry_id', 'bill_id', 'goods', 'advance', 'waiting'];
+    private const NUMBERS = ['id', 'party_id', 'sale_id', 'customer_id', 'amount', 'qty', 'rate', 'total', 'transport', 'discount', 'paid', 'got', 'billed', 'sold', 'prev', 'ordered', 'delivered', 'stock', 'low_level', 'bricks', 'round_id', 'material_id', 'due', 'v', 'i', 'o', 'n', 'plus', 'minus', 'counted', 'computed', 'headcount', 'cost', 'roj', 'mistree', 'spent', 'owner', 'bal', 'fare', 'deduction', 'gross', 'payment', 'due_before', 'entry_id', 'bill_id', 'goods', 'advance', 'waiting', 'season'];
 
     /** MySQL sends decimals as text. This turns them into real numbers. */
     public static function rows(string $sql, array $p = []): array

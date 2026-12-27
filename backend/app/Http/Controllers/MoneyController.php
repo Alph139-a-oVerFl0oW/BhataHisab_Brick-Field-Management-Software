@@ -49,7 +49,7 @@ class MoneyController extends Controller
         arsort($cost);
         $names = DB::table('categories')->pluck('name', 'id');
         $list = fn (array $a) => array_map(fn ($k, $v) => ['cid' => $k, 'name' => $names[$k], 'v' => round($v, 2)], array_keys($a), $a);
-        $income = ['sale' => Khata::value('select sum(total) as v from sales where date between ? and ?', $span)];
+        $income = ['sale' => Khata::value('select sum(total) as v from sales where opening = 0 and date between ? and ?', $span)];
         foreach (Khata::rows("select category, sum(amount) as v from entries where kind='in' and category not in ('owner','sale','loan_in','loan_back') and date between ? and ? group by category order by v desc", $span) as $x) {
             $income[$x['category']] = $x['v'];
         }
@@ -64,7 +64,7 @@ class MoneyController extends Controller
             left join (select sale_id, sum(qty) as q from sale_items group by sale_id) i on i.sale_id = s.id
             left join (select sale_id, sum(case when kind='in' then amount else -amount end) as v from entries where sale_id is not null group by sale_id) e on e.sale_id = s.id
             left join (select sale_id, sum(amount) as v from allocations group by sale_id) a on a.sale_id = s.id
-            where s.date between ? and ? group by coalesce(s.area,'') order by total desc", Khata::span())];
+            where s.opening = 0 and s.date between ? and ? group by coalesce(s.area,'') order by total desc", Khata::span())];
     }
 
     private function dueRows(): array
