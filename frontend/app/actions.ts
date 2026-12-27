@@ -94,6 +94,19 @@ export async function deleteUser(f: FormData) { return post('users/delete', fiel
 export async function saveShift(f: FormData) { return post('shifts', fields(f)); }
 export async function deleteShift(f: FormData) { return post('shifts/delete', fields(f)); }
 export async function changePassword(f: FormData) { return post('me/password', fields(f)); }
+export async function saveGoods(f: FormData) { return post('goods', fields(f)); }
+export async function moveGoods(f: FormData) { return post('goods/move', fields(f)); }
+export async function returnGoods(f: FormData) { return post('goods/back', fields(f)); }
+export async function deleteGoodsMove(f: FormData) { return post('goods/move/delete', fields(f)); }
+export async function deleteGoods(f: FormData) { return post('goods/delete', fields(f)); }
+export async function saveFolder(f: FormData) { return post('library/folder', fields(f)); }
+export async function uploadFile(f: FormData) { return post('library/upload', fields(f)); }
+export async function renameFile(f: FormData) { return post('library/rename', fields(f)); }
+export async function moveFiles(f: FormData) { return post('library/move', fields(f)); }
+export async function deleteFiles(f: FormData) { return post('library/delete', fields(f)); }
+export async function saveTask(f: FormData) { return post('tasks', fields(f)); }
+export async function doneTask(f: FormData) { return post('tasks/done', fields(f)); }
+export async function deleteTask(f: FormData) { return post('tasks/delete', fields(f)); }
 export async function undoImport() { return post('import/undo', {}); }
 
 // The Excel file is read here, then its rows go to the backend to be saved
