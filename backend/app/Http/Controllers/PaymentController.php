@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Files;
 use App\Support\Input;
 use App\Support\Khata;
 use App\Support\Problem;
@@ -65,7 +66,7 @@ class PaymentController extends Controller
         if ($cut > 0 && $cut >= $gross) {
             throw new Problem('The deduction must be less than the total bill.');
         }
-        $file = $this->read($r);
+        $file = Files::read($r);
         $saved = null;
         try {
             return Khata::save(function () use ($in, $entryId, $billId, $date, $qty, $rate, $gross, $cut, $pay, $type, $file, &$saved) {
@@ -171,31 +172,10 @@ class PaymentController extends Controller
 
     // ---- photos and PDFs of receipts
 
-    /** The file is checked by its first bytes, not by its name. */
-    private function read(Request $r): ?array
-    {
-        $raw = $r->input('document');
-        if (! is_string($raw) || $raw === '') {
-            return null;
-        }
-        $data = strlen($raw) <= 4_400_000 ? base64_decode($raw, true) : false;
-        foreach (["\xFF\xD8\xFF" => ['jpg', 'image/jpeg'], "\x89PNG" => ['png', 'image/png'], '%PDF-' => ['pdf', 'application/pdf']] as $start => [$ext, $mime]) {
-            if ($data && str_starts_with($data, $start)) {
-                $name = trim(preg_replace('/[^\p{L}\p{M}\p{N} ._-]+/u', ' ', (string) (is_string($r->input('document_name')) ? $r->input('document_name') : ''))) ?: "receipt.$ext";
-                return ['data' => $data, 'ext' => $ext, 'mime' => $mime, 'name' => mb_substr($name, 0, 150)];
-            }
-        }
-        throw new Problem('Choose a photo or a PDF of up to 2.5 MB.');
-    }
-
     public function document(int $id)
     {
         $d = DB::table('documents')->find($id) ?? abort(404);
-        $path = "documents/$d->file";
-        if (! Storage::disk('local')->exists($path)) {
-            abort(404);
-        }
-        return ['name' => $d->name, 'mime' => $d->mime, 'data' => base64_encode(Storage::disk('local')->get($path))];
+        return Files::send($d);
     }
 
     public function deleteDocument(Request $r)
