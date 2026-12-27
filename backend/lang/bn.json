@@ -203,5 +203,11 @@
  "This task was just changed. Look at the list again.": "কাজটি এইমাত্র বদলেছে। তালিকা আবার দেখুন।",
  "This one is not due yet.": "এটির সময় এখনও হয়নি।",
  "The task is open again.": "কাজটি আবার খোলা হয়েছে।",
- "Well done. The task is finished.": "দারুণ। কাজ সম্পূর্ণ হয়েছে।"
+ "Well done. The task is finished.": "দারুণ। কাজ সম্পূর্ণ হয়েছে।",
+ "the name or number of the vehicle": "গাড়ির নাম বা নম্বর",
+ ":name is already in the list.": ":name তালিকায় আছে।",
+ ":name has income or costs. Switch it off with Edit instead, so its khata stays.": ":name-এর আয় বা ব্যয় আছে। হিসাব রাখতে মুছবেন না, এডিট থেকে বন্ধ করুন।",
+ "Choose the vehicle.": "গাড়ি বাছুন।",
+ "the place": "ঠিকানা",
+ "Amount": "টাকার পরিমাণ"
 }

@@ -17,6 +17,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
 
@@ -67,6 +68,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('sales', [SaleController::class, 'index'])->middleware('access:sales');
     Route::get('sales/next', [SaleController::class, 'next'])->middleware('access:sales');
     Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id')->middleware('access:sales');
+    Route::get('vehicles', [VehicleController::class, 'index'])->middleware('access:vehicles');
+    Route::get('fares', [VehicleController::class, 'fares'])->middleware('access:vehicles');
     Route::get('goods', [GoodsController::class, 'index'])->middleware('access:goods');
     Route::get('library', [LibraryController::class, 'index'])->middleware('access:documents');
     Route::get('files/{id}', [LibraryController::class, 'open'])->whereNumber('id')->middleware('access:goods,documents');
@@ -97,6 +100,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('days/close', [CashController::class, 'close'])->middleware('access:cash');
         Route::post('sales', [SaleController::class, 'save'])->middleware('access:sales');
         Route::post('sales/delete', [SaleController::class, 'delete'])->middleware('access:sales');
+        Route::middleware('access:vehicles')->group(function () {
+            Route::post('vehicles', [VehicleController::class, 'save']);
+            Route::post('vehicles/delete', [VehicleController::class, 'delete']);
+            Route::post('vehicles/entries', [VehicleController::class, 'saveEntry']);
+            Route::post('vehicles/entries/delete', [VehicleController::class, 'deleteEntry']);
+            Route::post('fares', [VehicleController::class, 'saveFare']);
+            Route::post('fares/delete', [VehicleController::class, 'deleteFare']);
+        });
         Route::middleware('access:goods')->group(function () {
             Route::post('goods', [GoodsController::class, 'save']);
             Route::post('goods/move', [GoodsController::class, 'move']);
