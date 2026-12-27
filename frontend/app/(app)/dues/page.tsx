@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { ui } from '@/lib/ui';
 import { get, requireUser } from '@/lib/api';
@@ -16,7 +17,7 @@ export default async function Dues({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams, list = sp.show === 'got' || sp.show === 'today' ? sp.show : 'all', today = todayDhaka();
   const q = word(sp.q), from = date(sp.from), to = date(sp.to);
   const tabs = (Object.keys(LISTS) as (keyof typeof LISTS)[]).map((k) => [link('/dues', { show: k === 'all' ? undefined : k }), tr(LISTS[k]), k === list] as [string, string, boolean]);
-  const button = office && <Link className="btn" href="/dues/collect">{tr('New collection')}</Link>;
+  const button = office && <Link className="btn" href="/dues/collect"><Plus size={18} aria-hidden />{tr('New collection')}</Link>;
 
   if (list === 'got') {
     const a = from ?? today, b = to && to >= a ? to : a;

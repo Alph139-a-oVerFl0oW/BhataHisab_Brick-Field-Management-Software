@@ -1,8 +1,9 @@
 'use client';
 import { useUi } from './UiProvider';
 import { typed } from '@/lib/format';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { ActionForm } from './ActionForm';
+import { Combo } from './Combo';
 import { saveBill } from '@/app/actions';
 import type { FormOptions } from '@/lib/api';
 
@@ -14,7 +15,6 @@ export function BillForm({ options, date, category, party, purchase }: { options
   return <ActionForm action={saveBill} submit={purchase ? tr('Save purchase') : tr('Save bill')}><Fields {...{ options, date, category, party, purchase }} /></ActionForm>;
 }
 function Fields({ options, date, category, party, purchase }: { options: FormOptions; date: string; category: string; party?: string; purchase?: boolean }) {
-  const uid = useId();
   const { tr } = useUi();
   const [cat, setCat] = useState(category);
   const [qty, setQty] = useState(''), [rate, setRate] = useState(''), [unit, setUnit] = useState(category === 'coal' ? 'ton' : purchase ? 'trip' : ['majee', 'load', 'unload'].includes(category) ? 'pcs' : '');
@@ -31,7 +31,7 @@ function Fields({ options, date, category, party, purchase }: { options: FormOpt
       </label>
       {party ? <input type="hidden" name="party" value={party} /> : (
         <label className="wide">{tr('Supplier')}
-          <input name="party" required list={`${uid}p`} autoComplete="off" /><datalist id={`${uid}p`}>{options.parties.map((p) => <option key={p.label} value={p.label} />)}</datalist></label>
+          <Combo name="party" required placeholder={tr('Name or phone')} options={options.parties.map((p) => ({ value: p.label, hint: [p.phone, p.place].filter(Boolean).join(', ') }))} /></label>
       )}
       <label className="wide">{tr('Details')}<input name="description" maxLength={300} placeholder={purchase ? tr('Coal, 1 gharee') : cat === 'land' ? tr('Khazna 2026') : tr('1 No mail, weekly bill')} /></label>
       <label>{tr('Quantity')}<input name="qty" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></label>

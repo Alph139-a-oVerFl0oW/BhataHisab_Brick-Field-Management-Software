@@ -1,5 +1,6 @@
 'use client';
-import { useState, type ChangeEvent } from 'react';
+import { useId, useState, type ChangeEvent } from 'react';
+import { CloudUpload } from 'lucide-react';
 import { useUi } from './UiProvider';
 
 const read = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.onerror = no; r.readAsDataURL(b); });
@@ -7,10 +8,12 @@ const read = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileRe
 /** A photo is made smaller on this device before it is sent, so it also works on a slow phone connection. */
 export function DocumentInput() {
   const { tr } = useUi();
+  const id = useId();
   const [data, setData] = useState(''), [name, setName] = useState(''), [err, setErr] = useState('');
   const pick = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     setData(''); setErr('');
+    setName('');
     if (!f) return;
     setName(f.name);
     try {
@@ -28,5 +31,5 @@ export function DocumentInput() {
       setData(await read(small)); setName(f.name.replace(/\.\w+$/, '') + '.jpg');
     } catch { setErr(tr('This photo could not be used. Choose another one.')); }
   };
-  return <label className="wide">{tr('Receipt or document')}{' '}<span className="hint">{tr('photo or PDF, if any')}</span><input type="file" accept="image/*,application/pdf" onChange={pick} /><input type="hidden" name="document" value={data} /><input type="hidden" name="document_name" value={data ? name : ''} />{err && <span className="msg err">{err}</span>}</label>;
+  return <div className="wide"><label htmlFor={id}>{tr('Receipt or document')}</label><div className="drop-file"><CloudUpload size={28} aria-hidden /><b>{name || tr('Choose a photo or PDF, or drop it here')}</b><span className="small">{name ? tr('Choose another one') : tr('PDF up to 2.5 MB')}</span><input id={id} type="file" accept="image/*,application/pdf" onChange={pick} /></div><input type="hidden" name="document" value={data} /><input type="hidden" name="document_name" value={data ? name : ''} />{err && <p className="msg err" style={{ marginTop: 8 }}>{err}</p>}</div>;
 }

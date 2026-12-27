@@ -5,6 +5,7 @@ import { Avatar } from './Avatar';
 import { Mark, Wordmark } from './Logo';
 import type { Role } from '@/lib/constants';
 import type { Page } from '@/lib/access';
+import { Banknote, BookOpenText, Boxes, BrickWall, CalendarClock, ChartColumn, Flame, HandCoins, HardHat, History, Landmark, LayoutDashboard, LogOut, MapPin, Menu, PiggyBank, ReceiptText, RefreshCw, Settings, ShoppingCart, TrendingUp, Truck, UserCog, Users, X, type LucideIcon } from 'lucide-react';
 import { Fragment, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -20,23 +21,25 @@ const GROUPS: Item[][] = [
   [['/settings', 'Settings', 'ceo']],
 ];
 
+const ICONS: Record<string, LucideIcon> = { '/': LayoutDashboard, '/users': UserCog, '/sales': ReceiptText, '/deliveries': Truck, '/dues': HandCoins, '/deposits': PiggyBank, '/cashbook': BookOpenText, '/payments': Banknote, '/loads': Flame, '/production': BrickWall, '/rounds': RefreshCw, '/materials': Boxes, '/purchases': ShoppingCart, '/labour': HardHat, '/parties': Users, '/loans': Landmark, '/advances': CalendarClock, '/profit': TrendingUp, '/areas': MapPin, '/reports': ChartColumn, '/activity': History, '/settings': Settings };
+
 export function Nav({ user }: { user: { name: string; role: Role; designation: string | null; photo: string | null; access: Page[] } }) {
   const { tr } = useUi();
   const path = usePathname(), router = useRouter();
   const [open, setOpen] = useState(false), [, start] = useTransition();
-  const item = ([href, label]: Item) => (
-    <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) || (href === '/cashbook' && path.startsWith('/entries')) || (href === '/dues' && path.startsWith('/receipts')) ? 'page' : undefined}>{tr(label)}</Link>
-  );
+  const item = ([href, label]: Item) => { const Icon = ICONS[href]; return (
+    <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) || (href === '/cashbook' && path.startsWith('/entries')) || (href === '/dues' && path.startsWith('/receipts')) ? 'page' : undefined}><Icon size={19} aria-hidden />{tr(label)}</Link>
+  ); };
   return (
     <header className="side">
       <div className="bar-top">
         <Link href="/" className="brand"><Mark /><span><Wordmark /><small>{tr('Brick field management')}</small></span></Link>
-        <button className="menu-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? tr('Close') : tr('Menu')}</button>
+        <button className="menu-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}{open ? tr('Close') : tr('Menu')}</button>
       </div>
       <div className={open ? 'drop open' : 'drop'}>
         <Link href="/account" className="me" aria-current={path === '/account' ? 'page' : undefined} onClick={() => setOpen(false)}><Avatar name={user.name} photo={user.photo} size={42} /><span><b>{user.name}</b>{user.designation || tr(user.role)}<i>{tr('My profile')}</i></span></Link>
         <nav className="nav">{GROUPS.map((g) => g.filter(([, , page]) => !page || (page === 'ceo' ? user.role === 'ceo' : user.access.includes(page)))).filter((g) => g.length).map((g, i) => <Fragment key={i}>{i > 0 && <hr />}{g.map(item)}</Fragment>)}</nav>
-        <footer><Prefs /><button onClick={() => start(async () => { const r = await logout(); router.push(r.go!); })}>{tr('Sign out')}</button></footer>
+        <footer><Prefs /><button className="signout" onClick={() => start(async () => { const r = await logout(); router.push(r.go!); })}><LogOut size={18} aria-hidden />{tr('Sign out')}</button></footer>
       </div>
     </header>
   );

@@ -877,5 +877,15 @@
 "This customer owes nothing in the app. The money will be kept as an advance.": "অ্যাপে এই কাস্টমারের কোনো বাকি নেই। টাকাটা অগ্রিম হিসেবে থাকবে।",
 "This is a new customer who owes nothing in the app. The money will be kept as an advance.": "এটি নতুন কাস্টমার, অ্যাপে কোনো বাকি নেই। টাকাটা অগ্রিম হিসেবে থাকবে।",
 "Is it for an old due? Write the old due first:": "পুরোনো বাকির টাকা? আগে পুরোনো বাকি লিখুন:",
-"A delivery needs a challan with bricks left to deliver.": "ডেলিভারি দিতে এমন চালান লাগে যার ইট বাকি আছে।"
+"A delivery needs a challan with bricks left to deliver.": "ডেলিভারি দিতে এমন চালান লাগে যার ইট বাকি আছে।",
+"Close without saving? What you typed will be lost.": "সেভ না করে বন্ধ করবেন? যা লিখেছেন তা মুছে যাবে।",
+"Close without saving": "সেভ ছাড়া বন্ধ",
+"Keep writing": "লিখতে থাকুন",
+"Name or phone": "নাম বা ফোন",
+"if there is a bill": "বিল থাকলে",
+"Choose a photo or PDF, or drop it here": "ছবি বা পিডিএফ বাছুন, বা এখানে ছেড়ে দিন",
+"Choose another one": "অন্যটি বাছুন",
+"PDF up to 2.5 MB": "পিডিএফ ২.৫ এমবি পর্যন্ত",
+"Remove {x}": "{x} মুছুন",
+"Cancel": "বাতিল"
 }

@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { ui } from '@/lib/ui';
 import { get, requireUser } from '@/lib/api';
@@ -6,7 +7,8 @@ import { date, link, word, type Search } from '@/lib/list';
 import { Cards } from '@/components/Cards';
 import { Finder, ListHead } from '@/components/Lists';
 import { Delete } from '@/components/Delete';
-import { PopForm } from '@/components/Dialog';
+import { Popup } from '@/components/Window';
+import { ActionForm } from '@/components/ActionForm';
 import type { DeliveryRow, Wait } from '@/components/DeliveryForm';
 import { deleteDelivery, planDelivery } from '@/app/actions';
 
@@ -20,7 +22,7 @@ export default async function Deliveries({ searchParams }: { searchParams: Searc
   const no = (id: number, n: string) => (sales ? <Link href={`/sales/${id}`}>{n}</Link> : n);
   const place = (r: { address: string | null; area: string | null }) => [r.address, r.area].filter(Boolean).join(', ');
   const tabs = (Object.keys(LISTS) as (keyof typeof LISTS)[]).map((k) => [link('/deliveries', { show: k === 'done' ? undefined : k }), tr(LISTS[k]), k === list] as [string, string, boolean]);
-  const button = <Link className="btn" href="/deliveries/new">{tr('New delivery')}</Link>;
+  const button = <Link className="btn" href="/deliveries/new"><Plus size={18} aria-hidden />{tr('New delivery')}</Link>;
 
   if (list === 'done') {
     const a = from ?? today, b = to && to >= a ? to : a;
@@ -51,7 +53,7 @@ export default async function Deliveries({ searchParams }: { searchParams: Searc
           <td>{r.types.map((t) => <span className="line" key={t.type}>{tr(t.type)}</span>)}</td><td className="num">{r.types.map((t) => <span className="line" key={t.type}>{num(t.qty)}</span>)}</td><td className="num">{r.types.map((t) => <span className="line" key={t.type}>{num(t.delivered)}</span>)}</td><td className="num">{r.types.map((t) => <span className="line" key={t.type}>{t.left > 0 ? num(t.left) : <span className="tick">✓</span>}</span>)}</td>
           <td className="num strong">{num(r.types.reduce((x, t) => x + Math.max(0, t.left), 0))}</td>{office && <td className={`num ${(r.due ?? 0) > 0 ? 'bad' : ''}`}>{num(Math.max(0, r.due ?? 0))}</td>}
           <td>{r.deliver_on ? <span className={r.deliver_on < today ? 'late' : ''}>{day(r.deliver_on)}</span> : <span className="muted">{tr('Not set')}</span>}</td>
-          <td className="noprint"><span className="acts"><Link href={`/deliveries/new?sale=${r.id}`}>{tr('Deliver')}</Link>{office && <PopForm label={tr('Set date')} title={tr('Delivery date of challan {n}', { n: r.no })} submit={tr('Save date')} action={planDelivery}><input type="hidden" name="sale_id" value={r.id} /><div className="fields"><label className="wide">{tr('Delivery date')}<input type="date" name="deliver_on" defaultValue={r.deliver_on ?? ''} /></label></div></PopForm>}</span></td></tr>)}
+          <td className="noprint"><span className="acts"><Link className="chip" href={`/deliveries/new?sale=${r.id}`}>{tr('Deliver')}</Link>{office && <Popup label={tr('Set date')} title={tr('Delivery date of challan {n}', { n: r.no })} look="link plain"><ActionForm action={planDelivery} submit={tr('Save date')}><input type="hidden" name="sale_id" value={r.id} /><div className="fields"><label className="wide">{tr('Delivery date')}<input type="date" name="deliver_on" defaultValue={r.deliver_on ?? ''} /></label></div></ActionForm></Popup>}</span></td></tr>)}
           {!rows.length && <tr><td colSpan={10} className="empty">{q ? tr('Nothing matches this search.') : list === 'today' ? tr('No delivery is planned for today. Set a delivery date in Pending deliveries.') : tr('Every sold brick is delivered.')}</td></tr>}</tbody></Cards></div></div>
   );
 }

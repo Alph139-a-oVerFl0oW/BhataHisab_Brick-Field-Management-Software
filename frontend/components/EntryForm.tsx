@@ -1,7 +1,8 @@
 'use client';
 import { useUi } from './UiProvider';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { ActionForm } from './ActionForm';
+import { Combo } from './Combo';
 import { saveEntry } from '@/app/actions';
 import { classify } from '@/lib/classify';
 import { typed } from '@/lib/format';
@@ -22,7 +23,6 @@ export function EntryForm({ kind, options, initial = {}, only, submit }: { kind:
 }
 
 function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOptions; initial: Initial; only?: string[] }) {
-  const uid = useId();
   const { tr, num, partyLabel } = useUi();
   const cats = options.categories.filter((c) => c.kind === kind && (!only || only.includes(c.id)));
   const few = only && only.length <= 2;
@@ -80,8 +80,7 @@ function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOpt
         </label>
       )}
       <label className={kind === 'in' ? 'wide' : undefined}>{tr('Person')}{' '}<span className="hint">{tr('if any')}</span>
-        <input name="party" list={`${uid}p`} value={party} autoComplete="off" maxLength={120} onChange={(e) => { setParty(e.target.value); touch('party'); }} />
-        <datalist id={`${uid}p`}>{options.parties.map((p) => <option key={p.label} value={p.label} />)}</datalist>
+        <Combo name="party" value={party} maxLength={120} placeholder={tr('Name or phone')} onChange={(v) => { setParty(v); touch('party'); }} options={options.parties.map((p) => ({ value: p.label, hint: p.phone }))} />
       </label>
       {kind === 'out' && (
         <label>{tr('Payment type')}
@@ -94,8 +93,7 @@ function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOpt
       {isNew && <p className="wide small muted">{tr('“{name}” is new and will be added as: {type}.', { name: party.trim(), type: tr(PARTY_TYPES[cat?.party_type ?? 'other']) })}</p>}
       {kind === 'out' && <>
         <label>{tr('Quantity')}{' '}<span className="hint">{tr('if any')}</span><input name="qty" inputMode="decimal" autoComplete="off" value={qty} onChange={(e) => { setQty(e.target.value); touch('qty'); }} /></label>
-        <label>{tr('Unit')}<input name="unit" list={`${uid}u`} value={unit} maxLength={20} onChange={(e) => { setUnit(e.target.value); touch('qty'); }} />
-          <datalist id={`${uid}u`}>{['ltr', 'roj', 'ton', 'trip', 'mon', 'roll', 'pcs', 'kg', 'hour'].map((u) => <option key={u} value={u} />)}</datalist></label>
+        <label>{tr('Unit')}<Combo name="unit" value={unit} maxLength={20} onChange={(v) => { setUnit(v); touch('qty'); }} options={['ltr', 'roj', 'ton', 'trip', 'mon', 'roll', 'pcs', 'kg', 'hour'].map((u) => ({ value: u, hint: tr(u) === u ? null : tr(u) }))} /></label>
       </>}
       {initial.id && <label className="wide">{tr('Note')}<input name="note" defaultValue={initial.note ?? ''} maxLength={1000} /></label>}
       {initial.id || only ? <label className="wide">{tr('Date')}<input type="date" name="date" required defaultValue={initial.date} /></label> : <input type="hidden" name="date" value={initial.date} />}
