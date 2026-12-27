@@ -7,7 +7,7 @@ import { saveSale } from '@/app/actions';
 import type { FormOptions } from '@/lib/api';
 
 type Line = { key: number; type: string; qty: string; rate: string };
-export type SaleInitial = { id?: number; no: string; date: string; party?: string; phone?: string | null; items?: { type: string; qty: number; rate: number }[]; transport?: number; discount?: number; total?: number; area?: string | null; vehicle?: string | null; address?: string | null; note?: string | null };
+export type SaleInitial = { id?: number; no: string; date: string; party?: string; phone?: string | null; items?: { type: string; qty: number; rate: number }[]; transport?: number; discount?: number; total?: number; area?: string | null; vehicle?: string | null; address?: string | null; note?: string | null; deliver_on?: string | null };
 
 export function SaleForm({ initial, brickTypes, options }: { initial: SaleInitial; brickTypes: string[]; options: FormOptions }) {
   const uid = useId();
@@ -15,23 +15,27 @@ export function SaleForm({ initial, brickTypes, options }: { initial: SaleInitia
   const [lines, setLines] = useState<Line[]>(() => (initial.items?.length ? initial.items : [{ type: brickTypes[0] ?? '', qty: 0, rate: 0 }]).map((l, i) => ({ key: i, type: l.type, qty: l.qty ? String(l.qty) : '', rate: l.rate ? String(l.rate) : '' })));
   const [transport, setTransport] = useState(String(initial.transport || '')), [discount, setDiscount] = useState(String(initial.discount || ''));
   const [area, setArea] = useState(initial.area ?? ''), [phone, setPhone] = useState(initial.phone ?? '');
+  const [who, setWho] = useState(initial.party ?? ''), [paid, setPaid] = useState(''), [use, setUse] = useState(true), [all, setAll] = useState(!initial.id);
   const n = typed;
   const goods = lines.reduce((s, l) => s + (n(l.qty) / 1000) * n(l.rate), 0);
   const total = Math.round((goods + n(transport) - n(discount)) * 100) / 100;
+  const person = options.parties.find((p) => p.label === who) ?? options.parties.find((p) => p.type === 'customer' && p.name === who.trim());
+  const advance = (!initial.id && person && options.advances[person.id]) || 0;
+  const due = Math.max(0, Math.round((total - n(paid) - (use ? advance : 0)) * 100) / 100);
   const set = (key: number, p: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...p } : l)));
   return (
-    <ActionForm action={saveSale} submit={initial.id ? tr('Save changes') : tr('Save sale')} keep className="stack">
+    <ActionForm action={saveSale} submit={initial.id ? tr('Save changes') : tr('Save challan')} keep className="stack" more={initial.id ? undefined : [{ then: 'new', label: tr('Save, then a new one') }, { then: 'print', label: tr('Save and print') }]}>
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       <div className="fields many">
         <label>{tr('Challan no')}<input name="no" required defaultValue={initial.no} maxLength={40} /></label>
         <label>{tr('Date')}<input type="date" name="date" required defaultValue={initial.date} /></label>
-        <label>{tr('Customer')}<input name="party" required list={`${uid}c`} defaultValue={initial.party} autoComplete="off" maxLength={120} onChange={(e) => { const p = options.parties.find((x) => x.label === e.target.value); if (p?.phone) setPhone(p.phone); if (p?.place && !area) setArea(p.place); }} />
+        <label>{tr('Customer')}<input name="party" required list={`${uid}c`} value={who} autoComplete="off" maxLength={120} onChange={(e) => { setWho(e.target.value); const p = options.parties.find((x) => x.label === e.target.value); if (p?.phone) setPhone(p.phone); if (p?.place && !area) setArea(p.place); }} />
           <datalist id={`${uid}c`}>{options.parties.filter((p) => p.type === 'customer').map((p) => <option key={p.label} value={p.label} />)}</datalist></label>
         <label>{tr('Phone')}<input name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} /></label>
         <label>{tr('Area')}<input name="area" list={`${uid}a`} value={area} onChange={(e) => setArea(e.target.value)} autoComplete="off" maxLength={80} />
           <datalist id={`${uid}a`}>{options.areas.map((a) => <option key={a} value={a} />)}</datalist></label>
       </div>
-      <div className="scroll">
+      <div className="scroll items">
         <table>
           <thead><tr><th>{tr('Brick')}</th><th>{tr('Quantity (pcs)')}</th><th>{tr('Rate per 1,000')}</th><th className="num">{tr('Amount')}</th><th /></tr></thead>
           <tbody>{lines.map((l) => (
@@ -50,13 +54,18 @@ export function SaleForm({ initial, brickTypes, options }: { initial: SaleInitia
         <label>{tr('Transport charged')}<input name="transport" inputMode="decimal" value={transport} onChange={(e) => setTransport(e.target.value)} /></label>
         <label>{tr('Discount')}<input name="discount" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} /></label>
         {goods === 0 && <label>{tr('Total')}{' '}<span className="hint">{tr('if rate is not known')}</span><input name="total" inputMode="decimal" defaultValue={initial.total || ''} /></label>}
-        {!initial.id && <label>{tr('Paid now')}<input name="paid" inputMode="decimal" /></label>}
+        {!initial.id && <label>{tr('Paid now')}<input name="paid" inputMode="decimal" value={paid} onChange={(e) => setPaid(e.target.value)} /></label>}
         <label>{tr('Vehicle no')}<input name="vehicle" defaultValue={initial.vehicle ?? ''} maxLength={60} /></label>
         <label>{tr('Delivery address')}<input name="address" defaultValue={initial.address ?? ''} maxLength={300} /></label>
         <label>{tr('Note')}<input name="note" defaultValue={initial.note ?? ''} maxLength={1000} /></label>
       </div>
-      <label className="check"><input type="checkbox" name="delivered" defaultChecked={!initial.id} />{' '}{initial.id ? tr('All remaining bricks were delivered on this date') : tr('All bricks were delivered today')}</label>
-      {goods > 0 && <p className="strong" style={{ fontSize: 21 }}>{tr('Total')} {tk(total)}</p>}
+      {advance > 0 && <label className="check"><input type="checkbox" name="use_advance" checked={use} onChange={(e) => setUse(e.target.checked)} />{' '}{tr('Use this customer’s advance of {a}', { a: tk(advance) })}</label>}
+      <label className="check"><input type="checkbox" name="delivered" checked={all} onChange={(e) => setAll(e.target.checked)} />{' '}{initial.id ? tr('All remaining bricks were delivered on this date') : tr('All bricks were delivered today')}</label>
+      <div className="fields many">
+        {!all && <label>{tr('Delivery date')}{' '}<span className="hint">{tr('when the bricks should go')}</span><input type="date" name="deliver_on" defaultValue={initial.deliver_on ?? ''} /></label>}
+        {!initial.id && due > 0 && total > 0 && <label>{tr('Will pay the due on')}{' '}<span className="hint">{tr('if promised')}</span><input type="date" name="pay_on" /></label>}
+      </div>
+      {goods > 0 && <div className="result"><span>{tr('Total')} <b>{tk(total)}</b></span>{!initial.id && <span>{tr('Due')} <b className={due > 0 ? 'bad' : ''}>{tk(due)}</b></span>}</div>}
     </ActionForm>
   );
 }

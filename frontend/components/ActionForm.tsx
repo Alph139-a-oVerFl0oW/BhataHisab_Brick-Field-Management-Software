@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import type { Result } from '@/app/actions';
 
 /** Sends a form to a server action. Keeps what was typed if saving fails. */
-export function ActionForm({ action, children, submit, className, confirm, keep, quiet, link, onDone }: {
+export function ActionForm({ action, children, submit, className, confirm, keep, quiet, link, onDone, more, clear }: {
   action: (f: FormData) => Promise<Result>; children?: ReactNode; submit: string; className?: string; confirm?: string; keep?: boolean; quiet?: boolean; link?: boolean; onDone?: (message?: string) => void;
+  /** Other ways to save: each button sends its value as "then". */
+  more?: { then: string; label: string }[]; clear?: boolean;
 }) {
   const { tr } = useUi();
   const [msg, setMsg] = useState<Result | null>(null);
@@ -17,7 +19,8 @@ export function ActionForm({ action, children, submit, className, confirm, keep,
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy.current || (confirm && !window.confirm(confirm))) return;
-    const form = e.currentTarget, data = new FormData(form);
+    const form = e.currentTarget, data = new FormData(form), by = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (by?.name) data.set(by.name, by.value);
     busy.current = true;
     start(async () => {
       try {
@@ -36,6 +39,8 @@ export function ActionForm({ action, children, submit, className, confirm, keep,
       <Fragment key={round}>{children}</Fragment>
       <div className={link ? undefined : 'actions'}>
         <button className={link ? 'link' : quiet ? 'btn quiet' : 'btn'} disabled={pending}>{pending ? tr('Saving…') : submit}</button>
+        {more?.map((m) => <button key={m.then} name="then" value={m.then} className="btn quiet" disabled={pending}>{m.label}</button>)}
+        {clear && <button type="button" className="btn quiet" disabled={pending} onClick={() => { setMsg(null); setRound((n) => n + 1); }}>{tr('Clear')}</button>}
         <span role="status" className={`msg ${msg?.error ? 'err' : 'ok'}`}>{msg?.error ?? msg?.ok ?? ''}</span>
       </div>
     </form>

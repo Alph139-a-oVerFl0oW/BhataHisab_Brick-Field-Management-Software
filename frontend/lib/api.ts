@@ -62,6 +62,7 @@ export type FormOptions = {
   today: string; areas: string[];
   categories: { id: string; name: string; kind: Kind; party_type: PartyType | null }[];
   parties: { id: number; label: string; name: string; type: PartyType; place: string | null; phone: string | null }[];
+  advances: Record<string, number>;
   openSales: { id: number; no: string; customer: string; due: number }[];
 };
 export const getFormData = cache(async (): Promise<FormOptions> => {
@@ -71,6 +72,6 @@ export const getFormData = cache(async (): Promise<FormOptions> => {
 
 export type Entry = {
   id: number; date: string; kind: Kind; account: string; category: string; category_name: string; party_id: number | null; party_name: string | null; party_type: PartyType | null;
-  particulars: string; amount: number; pay_type: string | null; qty: number | null; unit: string | null; sale_id: number | null; sale_no: string | null; note: string | null; source: string | null;
+  particulars: string; amount: number; pay_type: string | null; qty: number | null; unit: string | null; sale_id: number | null; sale_no: string | null; note: string | null; source: string | null; at: string | null;
 };
 export type Stock = { made: number; raw: number; kiln: number; ready: number; delivered: number; waiting: number; types: { type: string; unloaded: number; broken: number; delivered: number; waiting: number; ready: number }[] };
