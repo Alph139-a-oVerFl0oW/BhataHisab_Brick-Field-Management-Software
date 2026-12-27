@@ -4,7 +4,7 @@ import type { Role } from './constants';
 export const PAGE_GROUPS = [
   ['Money', [['cash', 'Cash & payment khata'], ['sales', 'Challans'], ['dues', 'Dues & advance deposits'], ['loans', 'Loans'], ['advances', 'Season advances'], ['profit', 'Profit & loss']]],
   ['Field work', [['deliveries', 'Deliveries'], ['production', 'Load, unload, stock & production'], ['rounds', 'Kiln rounds'], ['materials', 'Raw materials'], ['labour', 'Labour & salary']]],
-  ['People and reports', [['people', 'People & ledgers'], ['purchases', 'Coal & purchases'], ['areas', 'Sales by area'], ['reports', 'Reports'], ['activity', 'Activity log']]],
+  ['People and reports', [['people', 'Customers, ledger & people'], ['purchases', 'Coal & purchases'], ['areas', 'Sales by area'], ['reports', 'Reports'], ['activity', 'Activity log']]],
 ] as const;
 export type Page = (typeof PAGE_GROUPS)[number][1][number][0];
 export const PAGES = PAGE_GROUPS.flatMap(([, p]) => p.map(([k]) => k as Page));

@@ -67,6 +67,7 @@ export async function changeStock(f: FormData) { return post('stock', fields(f))
 export async function deleteStockChange(f: FormData) { return post('stock/delete', fields(f)); }
 export async function deleteSale(f: FormData) { return post('sales/delete', fields(f)); }
 export async function saveParty(f: FormData) { return post('parties', fields(f)); }
+export async function saveCustomer(f: FormData) { return post('customers', fields(f)); }
 export async function mergeParty(f: FormData) { return post('parties/merge', fields(f)); }
 export async function deleteParty(f: FormData) { return post('parties/delete', fields(f)); }
 export async function saveBill(f: FormData) { return post('bills', fields(f)); }

@@ -41,6 +41,8 @@ export function makeUi(lang: Lang) {
       const h = Number(m[1]);
       return `${digits(h % 12 || 12)}:${digits(m[2])} ${tr(h < 12 ? 'AM' : 'PM')}`;
     },
+    /** A due from before the app has no challan number. */
+    challan: (no: string) => (no.startsWith('OLD-') ? tr('Previous due') : `${tr('Challan')} ${no}`),
     monthName: (ym: string) => `${(b ? MONTHS_BN : MONTHS)[Number(ym.slice(5, 7)) - 1]} ${digits(ym.slice(0, 4))}`,
     partyLabel: (p: { name: string; type: string }) => `${p.name} (${tr(PARTY_TYPES[p.type as PartyType] ?? p.type)})`,
   };
