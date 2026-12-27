@@ -247,5 +247,31 @@ $check('employees record an unload, without prices', [$api('POST', 'unloads', ['
 $check('but do not correct anything', [$api('POST', 'stock', [])[0], $api('POST', 'unloads/delete', ['item_id' => [$new]])[0], $api('POST', 'unloads', ['item_id' => [$new], 'date' => $date, 'item_type' => ['No. 1'], 'item_qty' => ['1']])[0]], [403, 403, 422]);
 $token = $boss;
 
+// ---- customers with a previous due, and the ledger by season
+$token = $boss;
+[$p0, $a0] = [$api('GET', 'profit')[1]['income'], $api('GET', 'areas')[1]['rows']];
+$check('a customer with a previous due', $api('POST', 'customers', ['name' => 'Khaled', 'place' => 'Kulaura', 'phone' => '01313849118', 'previous' => '৫০,০০০', 'note' => 'Ref'])[0], 200);
+$one = fn () => array_values(array_filter($api('GET', 'customers')[1]['rows'], fn ($c) => $c['name'] === 'Khaled'))[0];
+$k = $one();
+$check('the previous due is owed', [$k['total'], $k['paid'], $k['prev'], array_column($api('GET', 'dues')[1]['rows'], 'due', 'name')['Khaled']], [50000, 0, 50000, 50000]);
+$check('but is no sale of this season', [$api('GET', 'profit')[1]['income'], $api('GET', 'areas')[1]['rows'], $api('GET', 'challans', ['q' => 'Khaled'])[1]['sum']['n']], [$p0, $a0, 0]);
+$check('the same name twice is refused', $api('POST', 'customers', ['name' => 'Khaled'])[0], 422);
+$api('POST', 'sales', ['date' => '2026-12-01', 'no' => 'K1', 'party' => 'Khaled', 'item_type' => ['No. 1'], 'item_qty' => ['1000'], 'item_rate' => ['10000'], 'delivered' => 'on']);
+$api('POST', 'receipts/due', ['party_id' => $k['id'], 'date' => '2026-12-26', 'amount' => '20000']);
+$check('the previous due is paid first', [$one()['paid'], (float) DB::table('allocations')->where('sale_id', DB::table('sales')->where('no', 'K1')->value('id'))->sum('amount'), $one()['delivered']], [20000, 0, 1000]);
+$check('it cannot go below what is paid', $api('POST', 'customers', ['id' => $k['id'], 'name' => 'Khaled', 'previous' => '100'])[0], 422);
+$api('POST', 'customers', ['id' => $k['id'], 'name' => 'Khaled Mia', 'previous' => '30000']);
+$check('it can be corrected', array_column($api('GET', 'dues')[1]['rows'], 'due', 'name')['Khaled Mia'], 20000);
+$api('POST', 'customers', ['name' => 'Khaled 2', 'previous' => '7000']);
+$api('POST', 'parties/merge', ['id' => DB::table('parties')->where('name', 'Khaled 2')->value('id'), 'into' => $k['id']]);
+$check('two previous dues become one', [array_column($api('GET', 'dues')[1]['rows'], 'due', 'name')['Khaled Mia'], DB::table('sales')->where(['customer_id' => $k['id'], 'opening' => true])->count()], [27000, 1]);
+[, $l] = $api('GET', 'ledger');
+$sum = fn (string $k) => array_sum(array_column($l['rows'], $k));
+$check('the ledger holds every payment and bill once', [$sum('paid'), $sum('billed')], [(float) DB::table('entries')->where('kind', 'out')->sum('amount'), (float) DB::table('bills')->sum('amount')]);
+$check('with the quantity of the work', array_sum(array_column(array_filter($l['rows'], fn ($x) => $x['name'] === 'Horun'), 'qty')), 100000);
+$token = $user('field1');
+$check('people without the page see no customers', [$api('GET', 'customers')[0], $api('GET', 'ledger')[0], $api('POST', 'customers', ['name' => 'x'])[0]], [403, 403, 403]);
+$token = $boss;
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

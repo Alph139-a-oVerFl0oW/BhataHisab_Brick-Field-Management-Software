@@ -29,7 +29,8 @@ class SaleController extends Controller
             $from ??= $today;
             $to = $from;
         }
-        [$where, $p] = ['1=1', []];
+        // Dues from before the app are no challans. They are only listed with the money that is due.
+        [$where, $p] = [$list === 'due' ? '1=1' : 's.opening = 0', []];
         foreach ([['s.date >= ?', $from], ['s.date <= ?', $to]] as [$sql, $d]) {
             if ($d) {
                 $where .= " and $sql";

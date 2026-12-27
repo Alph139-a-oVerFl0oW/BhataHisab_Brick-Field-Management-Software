@@ -30,7 +30,7 @@ class PeopleController extends Controller
                 select 'entry' as src, e.id, e.date, e.particulars as text, coalesce(e.pay_type, c.name) as sub, case when e.kind='in' then e.amount else 0 end as plus, case when e.kind='out' then e.amount else 0 end as minus, e.qty, e.unit, null as rate, e.account='direct' as direct, 3 as pos
                     from entries e join categories c on c.id = e.category where e.party_id = ?
                 union all select 'bill', b.id, b.date, b.description, 'work', b.amount, 0, b.qty, b.unit, b.rate, 0, 2 from bills b where b.party_id = ?
-                union all select 'sale', s.id, s.date, concat('Challan ', s.no), 'sale', 0, s.total, null, null, null, 0, 1 from sales s where s.customer_id = ?) x where date <= ? order by date, pos, id", [$id, $id, $id, Khata::season()['to']]),
+                union all select 'sale', s.id, s.date, case when s.opening = 1 then 'Previous due' else concat('Challan ', s.no) end, 'sale', 0, s.total, null, null, null, 0, 1 from sales s where s.customer_id = ?) x where date <= ? order by date, pos, id", [$id, $id, $id, Khata::season()['to']]),
             'from' => Khata::season()['from'],
             'byType' => Khata::rows("select coalesce(pay_type,'normal') as t, sum(amount) as v from entries where party_id = ? and kind='out' and date between ? and ? group by coalesce(pay_type,'normal') order by v desc", [$id, ...Khata::span()]),
         ];
@@ -66,6 +66,14 @@ class PeopleController extends Controller
             $into = DB::table('parties')->get()->first(fn ($p) => $p->id === $in->id('into')) ?? throw new Problem('Pick a person from the list.');
             if ($into->id === $from->id) {
                 throw new Problem('Pick a different person.');
+            }
+            // Each customer has one previous due, so two become one
+            $dues = DB::table('sales')->whereIn('customer_id', [$from->id, $into->id])->where('opening', true)->orderByRaw('customer_id = ? desc', [$into->id])->get();
+            if ($dues->count() === 2) {
+                DB::table('entries')->where('sale_id', $dues[1]->id)->update(['sale_id' => $dues[0]->id]);
+                DB::table('allocations')->where('sale_id', $dues[1]->id)->update(['sale_id' => $dues[0]->id]);
+                DB::table('sales')->where('id', $dues[0]->id)->update(['total' => $dues[0]->total + $dues[1]->total]);
+                DB::table('sales')->where('id', $dues[1]->id)->delete();
             }
             foreach (['entries' => 'party_id', 'bills' => 'party_id', 'production' => 'party_id', 'sales' => 'customer_id'] as $table => $col) {
                 DB::table($table)->where($col, $from->id)->update([$col => $into->id]);

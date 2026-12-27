@@ -16,7 +16,7 @@ class Customer
     /** Challans that are not fully paid, oldest first. */
     public static function open(int $id): array
     {
-        return array_values(array_filter(Khata::rows('select s.id, s.no, s.date, s.total - '.Khata::SALE_PAID.' as due from sales s where s.customer_id = ? order by s.date, s.id', [$id]), fn ($s) => $s['due'] >= 0.01));
+        return array_values(array_filter(Khata::rows('select s.id, s.no, s.date, s.total - '.Khata::SALE_PAID.' as due from sales s where s.customer_id = ? order by s.opening desc, s.date, s.id', [$id]), fn ($s) => $s['due'] >= 0.01));
     }
 
     public static function due(int $id): float

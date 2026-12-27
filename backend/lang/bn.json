@@ -171,5 +171,8 @@
  "Take from stock": "স্টক থেকে বাদ",
  "Fill in one box: add to stock, or take from stock.": "একটি ঘর পূরণ করুন: স্টকে যোগ, অথবা স্টক থেকে বাদ।",
  "the reason": "কারণ",
- "Choose a brick type.": "ইটের ধরন বাছুন।"
+ "Choose a brick type.": "ইটের ধরন বাছুন।",
+ "Previous due": "পূর্বের বাকি",
+ "A customer named :name is already in your khata. Add the village or the father’s name to tell them apart.": ":name নামে কাস্টমার খাতায় আছে। আলাদা করতে গ্রাম বা বাবার নাম যোগ করুন।",
+ ":a of the previous due is already paid, so it can’t be less than that.": "পূর্বের বাকির :a জমা হয়ে গেছে, তাই এর কম হতে পারে না।"
 }
