@@ -8,7 +8,7 @@ import { saveDelivery } from '@/app/actions';
 
 type Items = { type: string; qty: number }[];
 export type DeliveryRow = { id: number; date: string; vehicle: string | null; driver: string | null; driver_phone: string | null; fare: number | null; note: string | null; sale_id: number; sale_date: string; no: string; area: string | null; address: string | null; customer: string; phone: string | null; at: string | null; items: Items };
-export type Wait = { id: number; no: string; date: string; area: string | null; address: string | null; note: string | null; deliver_on: string | null; customer: string; phone: string | null; due: number | null; types: { type: string; qty: number; delivered: number; left: number }[] };
+export type Wait = { id: number; no: string; date: string; area: string | null; address: string | null; note: string | null; deliver_on: string | null; customer: string; phone: string | null; due: number | null; usual_fare?: number; types: { type: string; qty: number; delivered: number; left: number }[] };
 type Props = { sales: Wait[]; date: string; pick?: number; office: boolean; sms: boolean; page?: boolean };
 
 /** Bricks leaving the field for a challan. */
@@ -19,10 +19,11 @@ export function DeliveryForm(p: Props) {
 function Fields({ sales, date, pick, office, sms, page }: Props) {
   const { tr, num, day } = useUi();
   const [text, setText] = useState(sales.find((x) => x.id === pick)?.no ?? ''), [id, setId] = useState(pick ?? (sales.length === 1 ? sales[0].id : undefined));
-  const [qty, setQty] = useState<Record<string, string>>({}), [fare, setFare] = useState('');
+  const [qty, setQty] = useState<Record<string, string>>({}), [typedFare, setFare] = useState<string | null>(null);
   const hits = sales.filter((s) => s.no.toLowerCase() === latinDigits(text.trim()).toLowerCase());
   const near = hits.length ? hits : sales.filter((s) => same(text, { name: s.customer, phone: s.phone }) || (text.trim().length > 1 && s.customer.toLowerCase().includes(text.trim().toLowerCase())));
   const sale = sales.find((s) => s.id === id) ?? (near.length === 1 ? near[0] : undefined);
+  const fare = typedFare ?? (sale?.usual_fare ? String(sale.usual_fare) : '');
   const open = sale?.types.filter((t) => t.left > 0) ?? [];
   const after = open.reduce((a, t) => a + Math.max(0, t.left - typed(qty[t.type] ?? '')), 0), going = open.reduce((a, t) => a + typed(qty[t.type] ?? ''), 0);
   return (
@@ -41,7 +42,7 @@ function Fields({ sales, date, pick, office, sms, page }: Props) {
       </> : near.length > 1 ? <div className="wide which"><span>{tr('Which one?')}</span>{near.slice(0, 8).map((s) => <button type="button" key={s.id} className="link plain" onClick={() => { setText(s.no); setId(s.id); setQty({}); }}>{[`${tr('Challan')} ${s.no}`, s.customer, tr('{n} to deliver', { n: num(s.types.reduce((a, t) => a + Math.max(0, t.left), 0)) })].join(', ')}</button>)}</div> : text.trim().length > 1 && <p className="wide notice">{tr('No challan with bricks left to deliver has this number or name.')}</p>}
       <label>{tr('Driver')}<input name="driver" maxLength={120} /></label><label>{tr('Driver’s phone')}<input name="driver_phone" type="tel" maxLength={30} /></label>
       <label>{tr('Vehicle no')}<input name="vehicle" maxLength={60} /></label>
-      {office && <label>{tr('Vehicle fare')}<input name="fare" inputMode="decimal" value={fare} onChange={(e) => setFare(e.target.value)} /></label>}
+      {office && <label><span className="labelrow"><span>{tr('Vehicle fare')}</span>{typedFare === null && sale?.usual_fare && <span className="found">{tr('from the fare list')}</span>}</span><input name="fare" inputMode="decimal" value={fare} onChange={(e) => setFare(e.target.value)} /></label>}
       {office && typed(fare) > 0 && <label className="check wide"><input type="checkbox" name="fare_paid" />{' '}{tr('The fare was paid from cash (it goes into the cash book)')}</label>}
       <label className="wide">{tr('Note')}<input name="note" maxLength={300} /></label>
       {sms && <label className="check wide"><input type="checkbox" name="sms" />{' '}{tr('Send the customer an SMS')}</label>}

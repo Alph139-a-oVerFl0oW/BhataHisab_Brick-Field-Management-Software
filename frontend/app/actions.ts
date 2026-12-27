@@ -107,6 +107,12 @@ export async function deleteFiles(f: FormData) { return post('library/delete', f
 export async function saveTask(f: FormData) { return post('tasks', fields(f)); }
 export async function doneTask(f: FormData) { return post('tasks/done', fields(f)); }
 export async function deleteTask(f: FormData) { return post('tasks/delete', fields(f)); }
+export async function saveVehicle(f: FormData) { return post('vehicles', fields(f)); }
+export async function deleteVehicle(f: FormData) { return post('vehicles/delete', fields(f)); }
+export async function saveVehicleEntry(f: FormData) { return post('vehicles/entries', fields(f)); }
+export async function deleteVehicleEntry(f: FormData) { return post('vehicles/entries/delete', fields(f)); }
+export async function saveFare(f: FormData) { return post('fares', fields(f)); }
+export async function deleteFare(f: FormData) { return post('fares/delete', fields(f)); }
 export async function undoImport() { return post('import/undo', {}); }
 
 // The Excel file is read here, then its rows go to the backend to be saved
