@@ -30,7 +30,7 @@ return [
     'deploy_key' => env('DEPLOY_KEY'),
 
     // Shown at /api/status, to see which version the hosting runs
-    'version' => '2026-12-27.8',
+    'version' => '2026-12-27.9',
 
     'roles' => ['ceo', 'manager', 'accountant', 'employee'],
 

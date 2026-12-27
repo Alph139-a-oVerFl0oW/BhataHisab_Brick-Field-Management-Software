@@ -248,5 +248,7 @@
  "The tick is taken back.": "টিক তুলে নেওয়া হয়েছে।",
  "This money belongs to a paid salary. Undo the tick in Payroll first.": "এই টাকা পরিশোধ করা বেতনের অংশ। আগে বেতনের পাতায় টিক তুলে নিন।",
  "Both are on the payroll, so they can’t become one.": "দুজনেই বেতনের তালিকায় আছেন, তাই এক করা যাবে না।",
- "Salary": "বেতন"
+ "Salary": "বেতন",
+ "the name of the bank": "ব্যাংকের নাম",
+ "the bank account number": "ব্যাংক অ্যাকাউন্ট নম্বর"
 }
