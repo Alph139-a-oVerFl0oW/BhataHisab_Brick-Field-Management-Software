@@ -121,10 +121,9 @@ button.link.plain, a.chip { background: var(--khata-soft); color: var(--khata); 
 .filter .grow { flex: 1 1 220px; max-width: 380px; } .filter .grow input { width: 100%; } .searchbox { position: relative; display: flow-root; } .searchbox svg { position: absolute; left: 13px; top: 18px; color: var(--ink-2); pointer-events: none; } .searchbox input { padding-left: 40px; }
 details.sheet > summary { cursor: pointer; font-weight: 650; font-size: 17px; } details.sheet[open] > summary { margin-bottom: 14px; }
 
-/* a box to type in with its own list */
-.combo { position: relative; display: block; font-weight: 450; } .combo input { padding-right: 38px; } .combo > svg { position: absolute; right: 12px; top: 18px; color: #7b8a9c; pointer-events: none; }
-.combo-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 236px; overflow-y: auto; display: block; padding: 6px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--float); }
-.combo-list > span { display: block; padding: 8px 11px; border-radius: 8px; cursor: pointer; font-size: 15px; line-height: 1.35; } .combo-list > span:hover, .combo-list > .at { background: var(--khata-soft); } .combo-list > [aria-selected=true] { font-weight: 650; color: var(--khata); } .combo-list small { display: block; font-size: 13.5px; font-weight: 400; color: var(--ink-2); }
+/* names are written; the app says when it knows them */
+.labelrow { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; } .found { display: inline-flex; align-items: center; gap: 4px; color: var(--good); font-size: 13.5px; font-weight: 550; }
+.which { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 8px; font-size: 14.5px; color: var(--ink-2); } .which .link { padding: 7px 12px; white-space: normal; text-align: left; } .fields > .which { margin-top: 0; }
 
 /* windows */
 dialog { color: var(--ink); background: var(--paper); border: 0; padding: 0; text-align: left; white-space: normal; font-size: 15.5px; font-weight: 400; }
@@ -230,3 +229,5 @@ td .line { display: block; white-space: nowrap; } .tick { color: var(--good); fo
 
 .fields .two-of { grid-column: span 2; } .editrow { align-items: end; margin-bottom: 14px; } .editrow label input { min-width: 0; display: block; } .editrow .actions { margin: 0; } .win-body > form.editrow > .actions { position: static; margin: 0; padding: 0; border: 0; }
 @media (max-width: 860px) { .fields .two-of { grid-column: 1 / -1; } }
+.sums td { padding: 9px 4px; } .sums .strong td { border-top: 2px solid var(--rule); font-size: 17px; } tr.strong td { font-weight: 650; }
+@media (max-width: 860px) { .sheet .scroll th { white-space: normal; vertical-align: bottom; } }

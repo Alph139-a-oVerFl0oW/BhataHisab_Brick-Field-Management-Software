@@ -3,7 +3,7 @@ import type { Role } from './constants';
 /** Pages the CEO can give to each person, in menu groups. Keep in step with config/brickfield.php in the backend. */
 export const PAGE_GROUPS = [
   ['Money', [['cash', 'Cash & payment khata'], ['sales', 'Challans'], ['dues', 'Dues & advance deposits'], ['loans', 'Loans'], ['advances', 'Season advances'], ['profit', 'Profit & loss']]],
-  ['Field work', [['deliveries', 'Deliveries'], ['production', 'Load khata, production & stock'], ['rounds', 'Kiln rounds'], ['materials', 'Raw materials'], ['labour', 'Labour & salary']]],
+  ['Field work', [['deliveries', 'Deliveries'], ['production', 'Load, unload, stock & production'], ['rounds', 'Kiln rounds'], ['materials', 'Raw materials'], ['labour', 'Labour & salary']]],
   ['People and reports', [['people', 'People & ledgers'], ['purchases', 'Coal & purchases'], ['areas', 'Sales by area'], ['reports', 'Reports'], ['activity', 'Activity log']]],
 ] as const;
 export type Page = (typeof PAGE_GROUPS)[number][1][number][0];

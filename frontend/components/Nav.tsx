@@ -5,7 +5,7 @@ import { Avatar } from './Avatar';
 import { Mark, Wordmark } from './Logo';
 import type { Role } from '@/lib/constants';
 import type { Page } from '@/lib/access';
-import { Banknote, BookOpenText, Boxes, BrickWall, CalendarClock, ChartColumn, Flame, HandCoins, HardHat, History, Landmark, LayoutDashboard, LogOut, MapPin, Menu, PiggyBank, ReceiptText, RefreshCw, Settings, ShoppingCart, TrendingUp, Truck, UserCog, Users, X, type LucideIcon } from 'lucide-react';
+import { Banknote, BookOpenText, Boxes, BrickWall, CalendarClock, ChartColumn, Flame, HandCoins, HardHat, History, Landmark, LayoutDashboard, LogOut, Layers, PackageOpen, MapPin, Menu, PiggyBank, ReceiptText, RefreshCw, Settings, ShoppingCart, TrendingUp, Truck, UserCog, Users, X, type LucideIcon } from 'lucide-react';
 import { Fragment, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -15,13 +15,13 @@ type Item = [href: string, label: string, page?: Page | 'ceo'];
 const GROUPS: Item[][] = [
   [['/', 'Overview'], ['/users', 'Users & access', 'ceo']],
   [['/sales', 'Challans', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Due khata', 'dues'], ['/deposits', 'Advance deposits', 'dues'], ['/cashbook', 'Cash book', 'cash'], ['/payments', 'Payment khata', 'cash']],
-  [['/loads', 'Load khata', 'production'], ['/production', 'Production & stock', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
+  [['/loads', 'Load khata', 'production'], ['/unload', 'Unload khata', 'production'], ['/stock', 'Stock khata', 'production'], ['/production', 'Production', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
   [['/parties', 'People & ledgers', 'people'], ['/loans', 'Loans', 'loans'], ['/advances', 'Season advances', 'advances']],
   [['/profit', 'Profit & loss', 'profit'], ['/areas', 'Sales by area', 'areas'], ['/reports', 'Reports', 'reports'], ['/activity', 'Activity log', 'activity']],
   [['/settings', 'Settings', 'ceo']],
 ];
 
-const ICONS: Record<string, LucideIcon> = { '/': LayoutDashboard, '/users': UserCog, '/sales': ReceiptText, '/deliveries': Truck, '/dues': HandCoins, '/deposits': PiggyBank, '/cashbook': BookOpenText, '/payments': Banknote, '/loads': Flame, '/production': BrickWall, '/rounds': RefreshCw, '/materials': Boxes, '/purchases': ShoppingCart, '/labour': HardHat, '/parties': Users, '/loans': Landmark, '/advances': CalendarClock, '/profit': TrendingUp, '/areas': MapPin, '/reports': ChartColumn, '/activity': History, '/settings': Settings };
+const ICONS: Record<string, LucideIcon> = { '/': LayoutDashboard, '/users': UserCog, '/sales': ReceiptText, '/deliveries': Truck, '/dues': HandCoins, '/deposits': PiggyBank, '/cashbook': BookOpenText, '/payments': Banknote, '/loads': Flame, '/unload': PackageOpen, '/stock': Layers, '/production': BrickWall, '/rounds': RefreshCw, '/materials': Boxes, '/purchases': ShoppingCart, '/labour': HardHat, '/parties': Users, '/loans': Landmark, '/advances': CalendarClock, '/profit': TrendingUp, '/areas': MapPin, '/reports': ChartColumn, '/activity': History, '/settings': Settings };
 
 export function Nav({ user }: { user: { name: string; role: Role; designation: string | null; photo: string | null; access: Page[] } }) {
   const { tr } = useUi();
