@@ -1293,5 +1293,14 @@
 "Absent ({n} days)": "অনুপস্থিত ({n} দিন)",
 "Made on {d}, {company}": "তৈরির তারিখ {d}, {company}",
 "Authorized signature": "কর্তৃপক্ষের স্বাক্ষর",
-"Signature of receiver": "গ্রহীতার স্বাক্ষর"
+"Signature of receiver": "গ্রহীতার স্বাক্ষর",
+"Payment method": "পরিশোধের মাধ্যম",
+"Bank transfer": "ব্যাংক ট্রান্সফার",
+"Bank name": "ব্যাংকের নাম",
+"for example: Sonali Bank": "যেমন: সোনালী ব্যাংক",
+"Branch": "শাখা",
+"Account name": "অ্যাকাউন্টের নাম",
+"Account number": "অ্যাকাউন্ট নম্বর",
+"A bank transfer is not written in the cash book, because the cash in hand stays the same.": "ব্যাংক ট্রান্সফার ক্যাশ বইয়ে লেখা হয় না, কারণ হাতের ক্যাশ একই থাকে।",
+"Cash": "নগদ"
 }
