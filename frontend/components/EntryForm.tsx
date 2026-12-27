@@ -23,7 +23,7 @@ export function EntryForm({ kind, options, initial = {}, only, submit }: { kind:
 }
 
 function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOptions; initial: Initial; only?: string[] }) {
-  const { tr, num, partyLabel } = useUi();
+  const { tr, num, partyLabel, challan } = useUi();
   const cats = options.categories.filter((c) => c.kind === kind && (!only || only.includes(c.id)));
   const few = only && only.length <= 2;
   const [category, setCategory] = useState(initial.category ?? (few ? cats[0]?.id : ''));
@@ -75,7 +75,7 @@ function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOpt
         <label className="wide">{tr('Payment for challan')}
           <select name="sale_id" defaultValue={initial.sale_id ?? ''}>
             <option value="">{tr('No challan (customer advance)')}</option>
-            {sales.map((s) => <option key={s.id} value={s.id}>{s.no}, {s.customer}{s.due ? `, ${tr('due {a}', { a: num(s.due) })}` : ''}</option>)}
+            {sales.map((s) => <option key={s.id} value={s.id}>{challan(s.no)}, {s.customer}{s.due ? `, ${tr('due {a}', { a: num(s.due) })}` : ''}</option>)}
           </select>
         </label>
       )}
