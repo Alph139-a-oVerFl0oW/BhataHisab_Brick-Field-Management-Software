@@ -4,7 +4,7 @@ import { useUi } from './UiProvider';
 import { typed } from '@/lib/format';
 import { useState } from 'react';
 import { ActionForm } from './ActionForm';
-import { Combo } from './Combo';
+import { NameBox } from './NameBox';
 import { saveSale } from '@/app/actions';
 import type { FormOptions } from '@/lib/api';
 
@@ -20,7 +20,7 @@ export function SaleForm({ initial, brickTypes, options }: { initial: SaleInitia
   const n = typed;
   const goods = lines.reduce((s, l) => s + (n(l.qty) / 1000) * n(l.rate), 0);
   const total = Math.round((goods + n(transport) - n(discount)) * 100) / 100;
-  const person = options.parties.find((p) => p.label === who) ?? options.parties.find((p) => p.type === 'customer' && p.name === who.trim());
+  const person = options.parties.find((p) => p.label === who);
   const advance = (!initial.id && person && options.advances[person.id]) || 0;
   const due = Math.max(0, Math.round((total - n(paid) - (use ? advance : 0)) * 100) / 100);
   const set = (key: number, p: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...p } : l)));
@@ -30,9 +30,9 @@ export function SaleForm({ initial, brickTypes, options }: { initial: SaleInitia
       <div className="fields four">
         <label>{tr('Challan no')}<input name="no" required defaultValue={initial.no} maxLength={40} /></label>
         <label>{tr('Date')}<input type="date" name="date" required defaultValue={initial.date} /></label>
-        <label className="two-of">{tr('Customer')}<Combo name="party" required value={who} maxLength={120} placeholder={tr('Name or phone')} onChange={(v) => { setWho(v); const p = options.parties.find((x) => x.label === v); if (p?.phone) setPhone(p.phone); if (p?.place && !area) setArea(p.place); }} options={options.parties.filter((p) => p.type === 'customer').map((p) => ({ value: p.label, hint: [p.phone, p.place].filter(Boolean).join(', ') }))} /></label>
+        <NameBox title={tr('Customer')} className="two-of" required as="customer" people={options.parties.filter((p) => p.type === 'customer' || p.label === initial.party)} value={who} onChange={(v) => { setWho(v); const p = options.parties.find((x) => x.label === v); if (p?.phone) setPhone(p.phone); if (p?.place && !area) setArea(p.place); }} />
         <label>{tr('Phone')}<input name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} /></label>
-        <label>{tr('Area')}<Combo name="area" value={area} onChange={setArea} maxLength={80} options={options.areas.map((a) => ({ value: a }))} /></label>
+        <label>{tr('Area')}<input name="area" value={area} maxLength={80} autoComplete="off" onChange={(e) => setArea(e.target.value)} /></label>
         <label className="two-of">{tr('Delivery address')}<input name="address" defaultValue={initial.address ?? ''} maxLength={300} /></label>
       </div>
       <div className="panel items"><div className="scroll">

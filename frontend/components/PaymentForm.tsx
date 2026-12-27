@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { useUi } from './UiProvider';
 import { ActionForm } from './ActionForm';
-import { Combo } from './Combo';
+import { NameBox } from './NameBox';
 import { DocumentInput } from './DocumentInput';
 import { typed } from '@/lib/format';
 import { savePayment } from '@/app/actions';
@@ -35,7 +35,7 @@ function Fields({ options, initial, balances, old }: { options: FormOptions; ini
   return (
     <div className="fields three">
       <input type="hidden" name="entry_id" value={initial.entry_id ?? ''} /><input type="hidden" name="bill_id" value={initial.bill_id ?? ''} />
-      <label className="wide">{tr('Ledger')}{' '}<span className="hint">{tr('who is paid')}</span><Combo name="party" required value={who} maxLength={120} onChange={choose} placeholder={tr('Name or phone')} options={options.parties.filter((p) => p.type !== 'customer').map((p) => ({ value: p.label, hint: [p.phone, p.place].filter(Boolean).join(', ') }))} /></label>
+      <NameBox title={tr('Ledger')} note={tr('who is paid')} className="wide" required as={options.categories.find((c) => c.id === cat)?.party_type} people={options.parties.filter((p) => p.type !== 'customer')} value={who} onChange={choose} />
       {person && !old && Math.abs(before) >= 0.01 && <p className="wide muted">{before > 0 ? tr('Before this, you owe {a}.', { a: tk(before) }) : tr('Before this, {a} is paid ahead.', { a: tk(-before) })}</p>}
       <label>{tr('Date')}<input type="date" name="date" required defaultValue={initial.date} /></label>
       <label>{tr('Category')}<select name="category" required value={cat} onChange={(e) => setCat(e.target.value)}><option value="" disabled>{tr('Choose')}</option>{options.categories.filter((c) => c.kind === 'out' && !c.id.startsWith('adjust')).map((c) => <option key={c.id} value={c.id}>{tr(c.name)}</option>)}</select></label>

@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { useUi } from './UiProvider';
 import { ActionForm } from './ActionForm';
-import { Combo } from './Combo';
-import { typed } from '@/lib/format';
+import { same } from './NameBox';
+import { latinDigits, typed } from '@/lib/format';
 import { saveDelivery } from '@/app/actions';
 
 type Items = { type: string; qty: number }[];
@@ -18,17 +18,18 @@ export function DeliveryForm(p: Props) {
 }
 function Fields({ sales, date, pick, office, sms, page }: Props) {
   const { tr, num, day } = useUi();
-  const label = (s: Wait) => `${s.no}, ${s.customer}`;
-  const [text, setText] = useState(() => { const s = sales.find((x) => x.id === pick) ?? (sales.length === 1 ? sales[0] : null); return s ? label(s) : ''; });
+  const [text, setText] = useState(sales.find((x) => x.id === pick)?.no ?? ''), [id, setId] = useState(pick ?? (sales.length === 1 ? sales[0].id : undefined));
   const [qty, setQty] = useState<Record<string, string>>({}), [fare, setFare] = useState('');
-  const sale = sales.find((s) => label(s) === text) ?? sales.find((s) => s.no === text.trim());
+  const hits = sales.filter((s) => s.no.toLowerCase() === latinDigits(text.trim()).toLowerCase());
+  const near = hits.length ? hits : sales.filter((s) => same(text, { name: s.customer, phone: s.phone }) || (text.trim().length > 1 && s.customer.toLowerCase().includes(text.trim().toLowerCase())));
+  const sale = sales.find((s) => s.id === id) ?? (near.length === 1 ? near[0] : undefined);
   const open = sale?.types.filter((t) => t.left > 0) ?? [];
   const after = open.reduce((a, t) => a + Math.max(0, t.left - typed(qty[t.type] ?? '')), 0), going = open.reduce((a, t) => a + typed(qty[t.type] ?? ''), 0);
   return (
     <div className="fields three">
       {page && <input type="hidden" name="then" value="list" />}
       <input type="hidden" name="sale_id" value={sale?.id ?? ''} />
-      {sales.length > 1 ? <label className="two-of">{tr('Challan')}<Combo required value={text} placeholder={tr('Challan no or customer')} onChange={(v) => { setText(v); setQty({}); }} options={sales.map((s) => ({ value: label(s), hint: [s.phone, s.address, s.area].filter(Boolean).join(', ') }))} /></label> : null}
+      {sales.length > 1 && <label className="two-of">{tr('Challan no or customer')}<input required value={text} maxLength={120} autoComplete="off" onChange={(e) => { setText(e.target.value); setId(undefined); setQty({}); }} /></label>}
       <label>{tr('Date')}<input type="date" name="date" required defaultValue={date} /></label>
       {sale ? <>
         {page && <p className="wide muted">{[sale.customer, sale.phone, day(sale.date)].filter(Boolean).join(', ')}{sale.note && <><br />{sale.note}</>}</p>}
@@ -37,7 +38,7 @@ function Fields({ sales, date, pick, office, sms, page }: Props) {
           <tfoot><tr><td colSpan={2}>{tr('Total')}</td><td>{num(going)}</td><td className="num">{num(after)}</td></tr></tfoot></table></div>
         <label className="two-of">{tr('Delivery address')}<input name="address" key={sale.id} defaultValue={sale.address ?? ''} maxLength={300} /></label>
         {after > 0 && <label>{tr('Next delivery date')}<input type="date" name="deliver_on" key={`d${sale.id}`} defaultValue={sale.deliver_on && sale.deliver_on > date ? sale.deliver_on : ''} /></label>}
-      </> : text && <p className="wide msg err">{tr('Choose a challan from the list.')}</p>}
+      </> : near.length > 1 ? <div className="wide which"><span>{tr('Which one?')}</span>{near.slice(0, 8).map((s) => <button type="button" key={s.id} className="link plain" onClick={() => { setText(s.no); setId(s.id); setQty({}); }}>{[`${tr('Challan')} ${s.no}`, s.customer, tr('{n} to deliver', { n: num(s.types.reduce((a, t) => a + Math.max(0, t.left), 0)) })].join(', ')}</button>)}</div> : text.trim().length > 1 && <p className="wide notice">{tr('No challan with bricks left to deliver has this number or name.')}</p>}
       <label>{tr('Driver')}<input name="driver" maxLength={120} /></label><label>{tr('Driver’s phone')}<input name="driver_phone" type="tel" maxLength={30} /></label>
       <label>{tr('Vehicle no')}<input name="vehicle" maxLength={60} /></label>
       {office && <label>{tr('Vehicle fare')}<input name="fare" inputMode="decimal" value={fare} onChange={(e) => setFare(e.target.value)} /></label>}

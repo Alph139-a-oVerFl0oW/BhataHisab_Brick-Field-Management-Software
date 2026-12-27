@@ -61,6 +61,10 @@ export async function saveDeposit(f: FormData) { return post('receipts/advance',
 export async function settleAdvance(f: FormData) { return post('receipts/settle', fields(f)); }
 export async function savePromise(f: FormData) { return post('dues/promise', fields(f)); }
 export async function planDelivery(f: FormData) { return post('deliveries/plan', fields(f)); }
+export async function saveUnload(f: FormData) { return post('unloads', { item_type: [], item_qty: [], item_id: [], ...fields(f) }); }
+export async function deleteUnload(f: FormData) { return post('unloads/delete', fields(f)); }
+export async function changeStock(f: FormData) { return post('stock', fields(f)); }
+export async function deleteStockChange(f: FormData) { return post('stock/delete', fields(f)); }
 export async function deleteSale(f: FormData) { return post('sales/delete', fields(f)); }
 export async function saveParty(f: FormData) { return post('parties', fields(f)); }
 export async function mergeParty(f: FormData) { return post('parties/merge', fields(f)); }

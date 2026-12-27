@@ -3,7 +3,7 @@ import { useUi } from './UiProvider';
 import { typed } from '@/lib/format';
 import { useState } from 'react';
 import { ActionForm } from './ActionForm';
-import { Combo } from './Combo';
+import { NameField } from './NameBox';
 import { saveBill } from '@/app/actions';
 import type { FormOptions } from '@/lib/api';
 
@@ -30,8 +30,7 @@ function Fields({ options, date, category, party, purchase }: { options: FormOpt
         <select name="category" value={cat} onChange={(e) => setCat(e.target.value)}>{options.categories.filter((c) => c.kind === 'out' && !c.id.startsWith('loan') && !c.id.startsWith('adjust')).map((c) => <option key={c.id} value={c.id}>{tr(c.name)}</option>)}</select>
       </label>
       {party ? <input type="hidden" name="party" value={party} /> : (
-        <label className="wide">{tr('Supplier')}
-          <Combo name="party" required placeholder={tr('Name or phone')} options={options.parties.map((p) => ({ value: p.label, hint: [p.phone, p.place].filter(Boolean).join(', ') }))} /></label>
+        <NameField title={tr('Supplier')} className="wide" required people={options.parties} first={['supplier', 'mud']} />
       )}
       <label className="wide">{tr('Details')}<input name="description" maxLength={300} placeholder={purchase ? tr('Coal, 1 gharee') : cat === 'land' ? tr('Khazna 2026') : tr('1 No mail, weekly bill')} /></label>
       <label>{tr('Quantity')}<input name="qty" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></label>

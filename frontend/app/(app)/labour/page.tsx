@@ -1,6 +1,5 @@
 import { Plus } from 'lucide-react';
 import { Popup } from '@/components/Window';
-import { Combo } from '@/components/Combo';
 import { ui } from '@/lib/ui';
 import { get, requireUser } from '@/lib/api';
 import Link from 'next/link';
@@ -16,7 +15,7 @@ export default async function Labour() {
   const { teams, months, staff } = await get<{ teams: { id: number; date: string; team: string; headcount: number }[]; months: { m: string; cost: number; roj: number; counted: number; mistree: number }[]; staff: { id: number; name: string; m: string; v: number }[] }>('labour');
   const cols = [...new Set(staff.map((s) => s.m))].sort().slice(-6), people = [...new Map(staff.map((s) => [s.id, s.name]))];
   return (
-    <div className="stack"><div className="head"><h1>{tr('Labour & salary')}</h1><div className="row"><Popup label={tr('Count a team')} icon={<Plus size={18} aria-hidden />}><ActionForm action={saveHeadcount} submit={tr('Save count')}><div className="fields"><label>{tr('Date')}<input type="date" name="date" required defaultValue={todayDhaka()} /></label><label>{tr('People')}<input name="headcount" required inputMode="numeric" /></label><label className="wide">{tr('Team')}<Combo name="team" required options={teams.map((t) => ({ value: t.team }))} /></label></div></ActionForm></Popup>{office && user.access.includes('cash') && <Link className="btn quiet" href="/cashbook">{tr('Pay labour and salary from the cash book')}</Link>}</div></div>
+    <div className="stack"><div className="head"><h1>{tr('Labour & salary')}</h1><div className="row"><Popup label={tr('Count a team')} icon={<Plus size={18} aria-hidden />}><ActionForm action={saveHeadcount} submit={tr('Save count')}><div className="fields"><label>{tr('Date')}<input type="date" name="date" required defaultValue={todayDhaka()} /></label><label>{tr('People')}<input name="headcount" required inputMode="numeric" /></label><label className="wide">{tr('Team')}<input name="team" required maxLength={120} autoComplete="off" /></label></div></ActionForm></Popup>{office && user.access.includes('cash') && <Link className="btn quiet" href="/cashbook">{tr('Pay labour and salary from the cash book')}</Link>}</div></div>
       <div className="stack">
         <section className="sheet scroll"><h2>{tr('People working now')}</h2><table><thead><tr><th>{tr('Team')}</th><th>{tr('Counted on')}</th><th className="num">{tr('People')}</th>{office && <th />}</tr></thead><tbody>{teams.map((t) => <tr key={t.id}><td>{t.team}</td><td>{day(t.date)}</td><td className="num">{num(t.headcount)}</td>{office && <td className="num"><Delete action={deleteHeadcount} id={t.id} what={tr('this count')} /></td>}</tr>)}{!teams.length && <tr><td colSpan={4} className="empty">{tr('No headcount yet.')}</td></tr>}</tbody><tfoot><tr><td colSpan={2}>{tr('Total')}</td><td className="num">{num(teams.reduce((a, t) => a + t.headcount, 0))}</td>{office && <td />}</tr></tfoot></table></section>
         {office && <>

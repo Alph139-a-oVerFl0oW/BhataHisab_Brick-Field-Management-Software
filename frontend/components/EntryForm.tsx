@@ -2,7 +2,7 @@
 import { useUi } from './UiProvider';
 import { useState } from 'react';
 import { ActionForm } from './ActionForm';
-import { Combo } from './Combo';
+import { NameBox, same } from './NameBox';
 import { saveEntry } from '@/app/actions';
 import { classify } from '@/lib/classify';
 import { typed } from '@/lib/format';
@@ -51,7 +51,7 @@ function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOpt
     if (!touched.qty) { setQty(g.qty ? String(g.qty) : ''); setUnit(g.unit ?? ''); }
   };
   const cat = cats.find((c) => c.id === category);
-  const isNew = party.trim() && !options.parties.some((p) => p.label.toLowerCase() === party.trim().toLowerCase() || p.label.toLowerCase().startsWith(party.trim().toLowerCase() + ' ('));
+  const isNew = party.trim() && !options.parties.some((p) => p.label === party || same(party, p));
   const sales = options.openSales.some((s) => s.id === initial.sale_id) || !initial.sale_id ? options.openSales : [{ id: initial.sale_id, no: initial.sale_no ?? '', customer: initial.party ?? '', due: 0 }, ...options.openSales];
 
   return (
@@ -79,9 +79,7 @@ function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOpt
           </select>
         </label>
       )}
-      <label className={kind === 'in' ? 'wide' : undefined}>{tr('Person')}{' '}<span className="hint">{tr('if any')}</span>
-        <Combo name="party" value={party} maxLength={120} placeholder={tr('Name or phone')} onChange={(v) => { setParty(v); touch('party'); }} options={options.parties.map((p) => ({ value: p.label, hint: p.phone }))} />
-      </label>
+      <NameBox title={tr('Person')} note={tr('if any')} className={kind === 'in' ? 'wide' : undefined} people={options.parties} first={cat?.party_type ? [cat.party_type] : undefined} value={party} quiet onChange={(v) => { setParty(v); touch('party'); }} />
       {kind === 'out' && (
         <label>{tr('Payment type')}
           <select name="pay_type" value={payType} onChange={(e) => { setPayType(e.target.value); touch('pay'); }}>
@@ -93,7 +91,7 @@ function Fields({ kind, options, initial, only }: { kind: Kind; options: FormOpt
       {isNew && <p className="wide small muted">{tr('“{name}” is new and will be added as: {type}.', { name: party.trim(), type: tr(PARTY_TYPES[cat?.party_type ?? 'other']) })}</p>}
       {kind === 'out' && <>
         <label>{tr('Quantity')}{' '}<span className="hint">{tr('if any')}</span><input name="qty" inputMode="decimal" autoComplete="off" value={qty} onChange={(e) => { setQty(e.target.value); touch('qty'); }} /></label>
-        <label>{tr('Unit')}<Combo name="unit" value={unit} maxLength={20} onChange={(v) => { setUnit(v); touch('qty'); }} options={['ltr', 'roj', 'ton', 'trip', 'mon', 'roll', 'pcs', 'kg', 'hour'].map((u) => ({ value: u, hint: tr(u) === u ? null : tr(u) }))} /></label>
+        <label>{tr('Unit')}<input name="unit" value={unit} maxLength={20} autoComplete="off" onChange={(e) => { setUnit(e.target.value); touch('qty'); }} /></label>
       </>}
       {initial.id && <label className="wide">{tr('Note')}<input name="note" defaultValue={initial.note ?? ''} maxLength={1000} /></label>}
       {initial.id || only ? <label className="wide">{tr('Date')}<input type="date" name="date" required defaultValue={initial.date} /></label> : <input type="hidden" name="date" value={initial.date} />}

@@ -1,4 +1,4 @@
-import { Combo } from '@/components/Combo';
+import { NameField } from '@/components/NameBox';
 import { Plus } from 'lucide-react';
 import { Popup } from '@/components/Window';
 import { ui } from '@/lib/ui';
@@ -9,7 +9,7 @@ import { ActionForm } from '@/components/ActionForm';
 import { Delete } from '@/components/Delete';
 import { deleteProduction, saveProduction } from '@/app/actions';
 
-export const generateMetadata = async () => ({ title: (await ui()).tr('Production & stock') });
+export const generateMetadata = async () => ({ title: (await ui()).tr('Production') });
 export default async function Production() {
   const { tr, num, day } = await ui();
   const user = await requireUser('production'), office = user.role !== 'employee';
@@ -18,12 +18,12 @@ export default async function Production() {
   ]);
   return (
     <div className="stack">
-      <div className="head"><h1>{tr('Production & stock')}</h1><Popup label={tr('Add production')} icon={<Plus size={18} aria-hidden />}><ActionForm action={saveProduction} submit={tr('Save production')}><div className="fields">
+      <div className="head"><h1>{tr('Production')}</h1><Popup label={tr('Add production')} icon={<Plus size={18} aria-hidden />}><ActionForm action={saveProduction} submit={tr('Save production')}><div className="fields">
           <label>{tr('Date')}<input type="date" name="date" required defaultValue={todayDhaka()} /></label><label>{tr('Bricks (pcs)')}<input name="qty" required inputMode="numeric" /></label>
           <label className="wide">{tr('Work')}<select name="stage">{Object.entries(STAGES).map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}</select></label>
           <label className="wide">{tr('Brick type')}{' '}<span className="hint">{tr('for unloaded or broken')}</span><select name="brick_type"><option value="">{tr('Not graded')}</option>{co.brickTypes.map((t: string) => <option key={t} value={t}>{tr(t)}</option>)}</select></label>
           <label className="wide">{tr('Round')}<select name="round_id" defaultValue={rounds[0]?.id ?? ''}><option value="">{tr('No round')}</option>{rounds.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-          <label className="wide">{tr('Team')}<Combo name="party" options={options.parties.filter((p) => ['majee', 'load', 'unload', 'fire'].includes(p.type)).map((p) => ({ value: p.label, hint: p.phone }))} /></label>
+          <NameField title={tr('Team')} className="wide" people={options.parties.filter((p) => ['majee', 'load', 'unload', 'fire'].includes(p.type))} />
           <label className="wide">{tr('Note')}<input name="note" /></label></div></ActionForm></Popup></div>
       <dl className="figures"><div><dt>{tr('Raw bricks')}</dt><dd className={stock.raw < 0 ? 'bad' : ''}>{num(stock.raw)}</dd></div><div><dt>{tr('In the kiln')}</dt><dd className={stock.kiln < 0 ? 'bad' : ''}>{num(stock.kiln)}</dd></div><div><dt>{tr('Finished bricks in the field')}</dt><dd className={stock.ready < 0 ? 'bad' : ''}>{num(stock.ready)}</dd></div><div><dt>{tr('Waiting for delivery')}</dt><dd>{num(stock.waiting)}</dd></div></dl>
       <div className="stack">
