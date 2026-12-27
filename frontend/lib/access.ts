@@ -5,9 +5,10 @@ export const PAGE_GROUPS = [
   ['Money', [['cash', 'Cash & payment khata'], ['sales', 'Challans'], ['dues', 'Dues & advance deposits'], ['loans', 'Loans'], ['advances', 'Season advances'], ['profit', 'Profit & loss']]],
   ['Field work', [['deliveries', 'Deliveries'], ['production', 'Load, unload, stock & production'], ['rounds', 'Kiln rounds'], ['materials', 'Raw materials'], ['labour', 'Labour & salary']]],
   ['People and reports', [['people', 'Customers, ledger & people'], ['purchases', 'Coal & purchases'], ['areas', 'Sales by area'], ['reports', 'Reports'], ['activity', 'Activity log']]],
+  ['Office', [['tasks', 'Tasks'], ['documents', 'Documents'], ['goods', 'Goods stock']]],
 ] as const;
 export type Page = (typeof PAGE_GROUPS)[number][1][number][0];
 export const PAGES = PAGE_GROUPS.flatMap(([, p]) => p.map(([k]) => k as Page));
 
-const FIELD: Page[] = ['deliveries', 'production', 'rounds', 'materials', 'labour'];
+const FIELD: Page[] = ['deliveries', 'production', 'rounds', 'materials', 'labour', 'tasks'];
 export const USUAL: Record<Role, Page[]> = { ceo: PAGES, accountant: PAGES, manager: PAGES.filter((p) => p !== 'profit' && p !== 'advances'), employee: FIELD };

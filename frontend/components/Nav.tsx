@@ -5,7 +5,7 @@ import { Avatar } from './Avatar';
 import { Mark, Wordmark } from './Logo';
 import type { Role } from '@/lib/constants';
 import type { Page } from '@/lib/access';
-import { Banknote, BookOpenText, Boxes, BrickWall, CalendarClock, ChartColumn, Flame, HandCoins, HardHat, History, Landmark, LayoutDashboard, LogOut, IdCard, LibraryBig, Layers, PackageOpen, MapPin, Menu, PiggyBank, ReceiptText, RefreshCw, Settings, ShoppingCart, TrendingUp, Truck, UserCog, Users, X, type LucideIcon } from 'lucide-react';
+import { Banknote, BookOpenText, Boxes, BrickWall, CalendarClock, ChartColumn, Flame, FolderOpen, Hammer, HandCoins, HardHat, ListChecks, History, Landmark, LayoutDashboard, LogOut, IdCard, LibraryBig, Layers, PackageOpen, MapPin, Menu, PiggyBank, ReceiptText, RefreshCw, Settings, ShoppingCart, TrendingUp, Truck, UserCog, Users, X, type LucideIcon } from 'lucide-react';
 import { Fragment, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -13,15 +13,15 @@ import { logout } from '@/app/actions';
 
 type Item = [href: string, label: string, page?: Page | 'ceo'];
 const GROUPS: Item[][] = [
-  [['/', 'Overview'], ['/users', 'Users & access', 'ceo']],
+  [['/', 'Overview'], ['/tasks', 'Tasks', 'tasks'], ['/documents', 'Documents', 'documents'], ['/users', 'Users & access', 'ceo']],
   [['/sales', 'Challans', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Due khata', 'dues'], ['/deposits', 'Advance deposits', 'dues'], ['/cashbook', 'Cash book', 'cash'], ['/payments', 'Payment khata', 'cash']],
-  [['/loads', 'Load khata', 'production'], ['/unload', 'Unload khata', 'production'], ['/stock', 'Stock khata', 'production'], ['/production', 'Production', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
+  [['/loads', 'Load khata', 'production'], ['/unload', 'Unload khata', 'production'], ['/stock', 'Stock khata', 'production'], ['/production', 'Production', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/assets', 'Goods stock', 'goods'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
   [['/customers', 'Customers', 'people'], ['/ledger', 'Ledger', 'people'], ['/parties', 'People', 'people'], ['/loans', 'Loans', 'loans'], ['/advances', 'Season advances', 'advances']],
   [['/profit', 'Profit & loss', 'profit'], ['/areas', 'Sales by area', 'areas'], ['/reports', 'Reports', 'reports'], ['/activity', 'Activity log', 'activity']],
   [['/settings', 'Settings', 'ceo']],
 ];
 
-const ICONS: Record<string, LucideIcon> = { '/': LayoutDashboard, '/users': UserCog, '/sales': ReceiptText, '/deliveries': Truck, '/dues': HandCoins, '/deposits': PiggyBank, '/cashbook': BookOpenText, '/payments': Banknote, '/loads': Flame, '/unload': PackageOpen, '/stock': Layers, '/production': BrickWall, '/rounds': RefreshCw, '/materials': Boxes, '/purchases': ShoppingCart, '/labour': HardHat, '/parties': Users, '/customers': IdCard, '/ledger': LibraryBig, '/loans': Landmark, '/advances': CalendarClock, '/profit': TrendingUp, '/areas': MapPin, '/reports': ChartColumn, '/activity': History, '/settings': Settings };
+const ICONS: Record<string, LucideIcon> = { '/tasks': ListChecks, '/documents': FolderOpen, '/assets': Hammer, '/': LayoutDashboard, '/users': UserCog, '/sales': ReceiptText, '/deliveries': Truck, '/dues': HandCoins, '/deposits': PiggyBank, '/cashbook': BookOpenText, '/payments': Banknote, '/loads': Flame, '/unload': PackageOpen, '/stock': Layers, '/production': BrickWall, '/rounds': RefreshCw, '/materials': Boxes, '/purchases': ShoppingCart, '/labour': HardHat, '/parties': Users, '/customers': IdCard, '/ledger': LibraryBig, '/loans': Landmark, '/advances': CalendarClock, '/profit': TrendingUp, '/areas': MapPin, '/reports': ChartColumn, '/activity': History, '/settings': Settings };
 
 export function Nav({ user }: { user: { name: string; role: Role; designation: string | null; photo: string | null; access: Page[] } }) {
   const { tr } = useUi();
