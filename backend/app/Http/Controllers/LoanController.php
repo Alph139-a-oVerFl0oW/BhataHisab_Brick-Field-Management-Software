@@ -15,7 +15,7 @@ class LoanController extends Controller
     private const CATS = ['loan_given' => 'out', 'loan_back' => 'in', 'loan_in' => 'in', 'loan_out' => 'out'];
 
     /** net above zero: they owe the brick field. Below zero: the brick field owes them. */
-    private static function people(?int $id = null): array
+    public static function people(?int $id = null): array
     {
         $sum = fn (string $c) => "sum(case when e.category = '$c' then e.amount else 0 end)";
         return array_map(function ($p) {
