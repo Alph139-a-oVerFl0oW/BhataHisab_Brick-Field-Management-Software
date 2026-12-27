@@ -1,28 +1,33 @@
-import { Plus } from 'lucide-react';
-import { Popup } from '@/components/Window';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, MessageSquareText, Scale } from 'lucide-react';
+import Link from 'next/link';
 import { ui } from '@/lib/ui';
 import { get, getFormData, requireUser, type Entry } from '@/lib/api';
-import Link from 'next/link';
 import { todayDhaka } from '@/lib/format';
-import { EntryForm } from '@/components/EntryForm';
+import { Popup } from '@/components/Window';
+import { ListHead } from '@/components/Lists';
+import { LoanForm, LoanMessage, type LoanPerson, type LoanSms } from '@/components/LoanForms';
 
 export const generateMetadata = async () => ({ title: (await ui()).tr('Loans') });
 export default async function Loans() {
-  const { tr, num, tk, day } = await ui();
-  const user = await requireUser('loans'), edit = user.role !== 'employee';
-  const [{ rows }, options] = await Promise.all([get<{ rows: Entry[] }>('loans'), getFormData()]);
-  const by = new Map<string, { id: number | null; name: string; took: number; repaid: number; gave: number; back: number }>();
-  for (const e of rows) {
-    const k = String(e.party_id), r = by.get(k) ?? { id: e.party_id, name: e.party_name ?? tr('Name not written'), took: 0, repaid: 0, gave: 0, back: 0 };
-    if (e.category === 'loan_in') r.took += e.amount; else if (e.category === 'loan_out') r.repaid += e.amount; else if (e.category === 'loan_given') r.gave += e.amount; else r.back += e.amount;
-    by.set(k, r);
-  }
-  const list = [...by.values()].map((r) => ({ ...r, net: r.took - r.repaid - r.gave + r.back })).sort((a, b) => b.net - a.net);
-  const today = todayDhaka();
+  const { tr, num, tk, day, digits } = await ui();
+  const edit = (await requireUser('loans')).role !== 'employee', today = todayDhaka();
+  const [{ people, unnamed, sms }, options] = await Promise.all([get<{ people: LoanPerson[]; unnamed: Entry[]; sms: LoanSms }>('loans'), getFormData()]);
+  const size = (a: LoanPerson, b: LoanPerson) => Math.abs(b.net) - Math.abs(a.net), sum = (l: LoanPerson[]) => l.reduce((a, p) => a + Math.abs(p.net), 0);
+  const theirs = people.filter((p) => p.net > 0).sort(size), ours = people.filter((p) => p.net < 0).sort(size), done = people.filter((p) => p.net === 0), net = sum(theirs) - sum(ours);
+  const list = (title: string, look: string, rows: LoanPerson[], empty: string) => (
+    <section className="sheet debts"><div className="head"><h2>{title} <span className="count">{num(rows.length)}</span></h2><b className={look}>{tk(sum(rows))}</b></div>
+      <ul>{rows.map((p) => <li key={p.id}><Link href={`/loans/${p.id}`}><b>{p.name}</b><small>{[p.phone && digits(p.phone), p.place].filter(Boolean).join(', ') || tr('Phone not written')}</small></Link><span className={`badge ${look}`}>{tk(Math.abs(p.net))}</span>
+        {edit && <Popup label={tr('Message')} title={tr('Message to {name}', { name: p.name })} look="link plain" icon={<MessageSquareText size={16} aria-hidden />}><LoanMessage who={p} sms={sms} /></Popup>}<Link className="x noprint" href={`/loans/${p.id}`} aria-label={tr('Khata of {name}', { name: p.name })}><ChevronRight size={19} aria-hidden /></Link></li>)}</ul>
+      {!rows.length && <p className="empty">{empty}</p>}</section>
+  );
   return (
-    <div className="stack"><div className="head"><h1>{tr('Loans')}</h1>{edit && <div className="row"><Popup label={tr('Loan money received')} icon={<Plus size={18} aria-hidden />}><EntryForm kind="in" only={['loan_in', 'loan_back']} options={options} initial={{ date: today }} submit={tr('Save')} /></Popup><Popup label={tr('Loan money paid out')} look="btn quiet" icon={<Plus size={18} aria-hidden />}><EntryForm kind="out" only={['loan_out', 'loan_given']} options={options} initial={{ date: today }} submit={tr('Save')} /></Popup></div>}</div>
-      <section className="sheet scroll"><h2>{tr('By person')}</h2><table><thead><tr><th>{tr('Name')}</th><th className="num">{tr('You took')}</th><th className="num">{tr('You repaid')}</th><th className="num">{tr('You gave')}</th><th className="num">{tr('Came back')}</th><th className="num">{tr('Balance')}</th></tr></thead><tbody>{list.map((r) => <tr key={r.name + r.id}><td>{r.id ? <Link href={`/parties/${r.id}`}>{r.name}</Link> : r.name}</td><td className="num">{num(r.took)}</td><td className="num">{num(r.repaid)}</td><td className="num">{num(r.gave)}</td><td className="num">{num(r.back)}</td><td className="num">{r.net === 0 ? <span className="muted">{tr('Settled')}</span> : <><span className="strong">{tk(Math.abs(r.net))}</span><span className="sub">{r.net > 0 ? tr('you owe') : r.id ? tr('owes you') : tr('repaid, lender not named')}</span></>}</td></tr>)}{!list.length && <tr><td colSpan={6} className="empty">{tr('No loans.')}</td></tr>}</tbody></table></section>
-      <section className="sheet scroll"><h2>{tr('All loan entries')}</h2><table><thead><tr><th>{tr('Date')}</th><th>{tr('Particulars')}</th><th className="num">{tr('Received')}</th><th className="num">{tr('Paid')}</th></tr></thead><tbody>{rows.map((e) => <tr key={e.id}><td>{day(e.date)}</td><td>{edit ? <Link className="plain" href={`/entries/${e.id}`}>{e.particulars}</Link> : e.particulars}<span className="sub">{tr(e.category_name)}</span></td><td className="num">{e.kind === 'in' ? num(e.amount) : ''}</td><td className="num">{e.kind === 'out' ? num(e.amount) : ''}</td></tr>)}</tbody></table></section>
+    <div className="stack"><ListHead title={tr('Loans')} sub={tr('Money you lent, and money you borrowed.')}>
+      {edit && <Popup label={tr('Borrowed money')} title={tr('Money borrowed')} look="btn soft" icon={<ArrowDownLeft size={18} aria-hidden />}><LoanForm kind="loan_in" people={options.parties} today={today} /></Popup>}
+      {edit && <Popup label={tr('Lent money')} title={tr('Money lent')} icon={<ArrowUpRight size={18} aria-hidden />}><LoanForm kind="loan_given" people={options.parties} today={today} /></Popup>}</ListHead>
+      <dl className="figures trio"><div className="fig good"><i><ArrowUpRight size={22} aria-hidden /></i><div><dt>{tr('You will get')}</dt><dd className="good">{tk(sum(theirs))}</dd></div></div><div className="fig warn"><i><ArrowDownLeft size={22} aria-hidden /></i><div><dt>{tr('You owe')}</dt><dd>{tk(sum(ours))}</dd></div></div><div className="fig"><i><Scale size={22} aria-hidden /></i><div><dt>{tr('Difference')}</dt><dd className={net < 0 ? 'bad' : ''}>{tk(net)}<span className="sub">{net < 0 ? tr('you owe more') : net > 0 ? tr('you will get more') : ''}</span></dd></div></div></dl>
+      <div className="two">{list(tr('People who owe you'), 'good', theirs, tr('Nobody owes you a loan.'))}{list(tr('People you owe'), 'warn', ours, tr('You owe nobody a loan.'))}</div>
+      {unnamed.length > 0 && <section className="sheet"><h2>{tr('Loan entries without a name')}</h2><p className="muted" style={{ margin: '4px 0 10px' }}>{tr('These are not counted above. Open one and write the name.')}</p><ul className="plainlist">{unnamed.map((e) => <li key={e.id}><span>{edit ? <Link href={`/entries/${e.id}`}>{e.particulars}</Link> : e.particulars}<span className="sub">{day(e.date)}, {tr(e.category_name)}</span></span><b>{tk(e.amount)}</b></li>)}</ul></section>}
+      {done.length > 0 && <p className="muted">{tr('Settled')}: {done.map((p, i) => <span key={p.id}>{i > 0 && ', '}<Link href={`/loans/${p.id}`}>{p.name}</Link></span>)}</p>}
     </div>
   );
 }

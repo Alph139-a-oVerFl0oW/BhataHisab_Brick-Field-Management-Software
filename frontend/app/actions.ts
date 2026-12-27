@@ -114,6 +114,16 @@ export async function saveVehicleEntry(f: FormData) { return post('vehicles/entr
 export async function deleteVehicleEntry(f: FormData) { return post('vehicles/entries/delete', fields(f)); }
 export async function saveFare(f: FormData) { return post('fares', fields(f)); }
 export async function deleteFare(f: FormData) { return post('fares/delete', fields(f)); }
+export async function saveLoan(f: FormData) { return post('loans', fields(f)); }
+export async function saveLoanPerson(f: FormData) { return post('loans/person', fields(f)); }
+export async function sendLoanSms(f: FormData) { return post('loans/sms', fields(f)); }
+export async function savePhone(f: FormData) { return post('phones', fields(f)); }
+export async function deletePhone(f: FormData) { return post('phones/delete', fields(f)); }
+export async function saveWeather(f: FormData) { return post('weather', fields(f)); }
+export async function savePayrollStaff(f: FormData) { return post('payroll/staff', fields(f)); }
+export async function editPayroll(f: FormData) { return post('payroll/edit', fields(f)); }
+export async function payPayroll(f: FormData) { return post('payroll/pay', fields(f)); }
+export async function undoPayroll(f: FormData) { return post('payroll/undo', fields(f)); }
 export async function undoImport() { return post('import/undo', {}); }
 
 // The Excel file is read here, then its rows go to the backend to be saved
