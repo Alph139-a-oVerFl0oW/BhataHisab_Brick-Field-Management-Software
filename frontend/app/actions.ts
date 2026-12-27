@@ -115,6 +115,7 @@ export async function deleteVehicleEntry(f: FormData) { return post('vehicles/en
 export async function saveFare(f: FormData) { return post('fares', fields(f)); }
 export async function deleteFare(f: FormData) { return post('fares/delete', fields(f)); }
 export async function saveLoan(f: FormData) { return post('loans', fields(f)); }
+export async function deleteLoan(f: FormData) { return post('loans/delete', fields(f)); }
 export async function saveLoanPerson(f: FormData) { return post('loans/person', fields(f)); }
 export async function sendLoanSms(f: FormData) { return post('loans/sms', fields(f)); }
 export async function savePhone(f: FormData) { return post('phones', fields(f)); }

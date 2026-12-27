@@ -24,7 +24,7 @@ export default async function OverviewPage() {
         <div><dt>{tr('Received today')}</dt><dd>{tk(v.in)}</dd></div>
         <div><dt>{tr('Spent today')}</dt><dd>{tk(v.out)}</dd></div>
         {v.dues != null && <div><dt><Link href="/dues">{tr('Customers owe')}</Link></dt><dd>{tk(v.dues)}</dd></div>}
-        {v.loans != null && <div><dt><Link href="/loans">{tr('Loans to repay')}</Link></dt><dd>{tk(v.loans)}</dd></div>}
+        {v.loans != null && <div><dt><Link href="/payables">{tr('Loans to repay')}</Link></dt><dd>{tk(v.loans)}</dd></div>}
       </dl>
       <section className="sheet"><h2>{tr('Bricks')}</h2>
         <div className="stages">{stages.map(([k, n, hint], i) => (
