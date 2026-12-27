@@ -145,7 +145,6 @@
 "Electricity": "বিদ্যুৎ",
 "Entries": "এন্ট্রি",
 "Entry": "এন্ট্রি",
-"Every customer who still owes money, from all seasons.": "সব সিজনের যত কাস্টমারের কাছে টাকা বাকি আছে।",
 "Every sold brick is delivered.": "বিক্রির সব ইট ডেলিভারি হয়েছে।",
 "Everyone": "সবাই",
 "Excel file": "এক্সেল ফাইল",
@@ -873,5 +872,10 @@
 "delivery date": "ডেলিভারির তারিখ",
 "Paid in full": "সব টাকা দেওয়া হলো",
 "Save this payment": "পেমেন্ট সেভ করুন",
-"Unpaid challans: {n}, since {d}": "বাকি চালান: {n}টি, {d} থেকে"
+"Unpaid challans: {n}, since {d}": "বাকি চালান: {n}টি, {d} থেকে",
+"Every customer who still owes money.": "যত কাস্টমারের কাছে টাকা বাকি আছে।",
+"This customer owes nothing in the app. The money will be kept as an advance.": "অ্যাপে এই কাস্টমারের কোনো বাকি নেই। টাকাটা অগ্রিম হিসেবে থাকবে।",
+"This is a new customer who owes nothing in the app. The money will be kept as an advance.": "এটি নতুন কাস্টমার, অ্যাপে কোনো বাকি নেই। টাকাটা অগ্রিম হিসেবে থাকবে।",
+"Is it for an old due? Write the old due first:": "পুরোনো বাকির টাকা? আগে পুরোনো বাকি লিখুন:",
+"A delivery needs a challan with bricks left to deliver.": "ডেলিভারি দিতে এমন চালান লাগে যার ইট বাকি আছে।"
 }
