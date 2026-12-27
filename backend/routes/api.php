@@ -3,8 +3,10 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashController;
 use App\Http\Controllers\FieldController;
+use App\Http\Controllers\GoodsController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LedgerController;
+use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\MoneyController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PeopleController;
@@ -13,6 +15,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
@@ -64,6 +67,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('sales', [SaleController::class, 'index'])->middleware('access:sales');
     Route::get('sales/next', [SaleController::class, 'next'])->middleware('access:sales');
     Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id')->middleware('access:sales');
+    Route::get('goods', [GoodsController::class, 'index'])->middleware('access:goods');
+    Route::get('library', [LibraryController::class, 'index'])->middleware('access:documents');
+    Route::get('files/{id}', [LibraryController::class, 'open'])->whereNumber('id')->middleware('access:goods,documents');
+    Route::get('tasks', [TaskController::class, 'index'])->middleware('access:tasks');
+    Route::post('tasks/done', [TaskController::class, 'done'])->middleware('access:tasks');
     Route::get('ledger', [LedgerController::class, 'index'])->middleware('access:people');
     Route::get('customers', [LedgerController::class, 'customers'])->middleware('access:people');
     Route::get('parties', [PeopleController::class, 'index'])->middleware('access:people');
@@ -89,6 +97,22 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('days/close', [CashController::class, 'close'])->middleware('access:cash');
         Route::post('sales', [SaleController::class, 'save'])->middleware('access:sales');
         Route::post('sales/delete', [SaleController::class, 'delete'])->middleware('access:sales');
+        Route::middleware('access:goods')->group(function () {
+            Route::post('goods', [GoodsController::class, 'save']);
+            Route::post('goods/move', [GoodsController::class, 'move']);
+            Route::post('goods/back', [GoodsController::class, 'giveBack']);
+            Route::post('goods/move/delete', [GoodsController::class, 'deleteMove']);
+            Route::post('goods/delete', [GoodsController::class, 'delete']);
+        });
+        Route::middleware('access:documents')->group(function () {
+            Route::post('library/folder', [LibraryController::class, 'folder']);
+            Route::post('library/upload', [LibraryController::class, 'upload']);
+            Route::post('library/rename', [LibraryController::class, 'rename']);
+            Route::post('library/move', [LibraryController::class, 'move']);
+            Route::post('library/delete', [LibraryController::class, 'delete']);
+        });
+        Route::post('tasks', [TaskController::class, 'save'])->middleware('access:tasks');
+        Route::post('tasks/delete', [TaskController::class, 'delete'])->middleware('access:tasks');
         Route::post('customers', [LedgerController::class, 'saveCustomer'])->middleware('access:people');
         Route::post('parties', [PeopleController::class, 'save'])->middleware('access:people');
         Route::post('parties/delete', [PeopleController::class, 'delete'])->middleware('access:people');
