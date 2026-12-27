@@ -18,8 +18,12 @@ return [
 
     // Messages about loans, ready to send from the loans page
     'loan_texts' => [
-        'they_owe' => 'প্রিয় {name}, আপনার কাছে আমাদের পাওনা {amount} টাকা ({date})। {company}',
-        'we_owe' => 'প্রিয় {name}, আপনার কাছ থেকে নেওয়া ধারের বাকি আছে {amount} টাকা ({date})। {company}',
+        'theyOwe' => 'প্রিয় {name}, আপনার কাছে আমাদের পাওনা {amount} টাকা ({date})। {company}',
+        'weOwe' => 'প্রিয় {name}, আপনার কাছ থেকে নেওয়া ধারের বাকি আছে {amount} টাকা ({date})। {company}',
+        'gave' => 'প্রিয় {name}, আপনাকে {amount} টাকা ধার দেওয়া হলো। {company}',
+        'took' => 'প্রিয় {name}, আপনার কাছ থেকে {amount} টাকা ধার নেওয়া হলো। {company}',
+        'back' => 'প্রিয় {name}, আপনার কাছ থেকে {amount} টাকা ফেরত পেয়েছি। ধন্যবাদ। {company}',
+        'repaid' => 'প্রিয় {name}, আপনাকে {amount} টাকা ধার শোধ করা হলো। ধন্যবাদ। {company}',
     ],
 
     // The free forecast of MET Norway. Its terms ask every app to say who it is
@@ -30,7 +34,7 @@ return [
     'deploy_key' => env('DEPLOY_KEY'),
 
     // Shown at /api/status, to see which version the hosting runs
-    'version' => '2026-12-27.10',
+    'version' => '2026-12-27.11',
 
     'roles' => ['ceo', 'manager', 'accountant', 'employee'],
 

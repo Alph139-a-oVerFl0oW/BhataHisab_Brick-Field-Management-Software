@@ -228,7 +228,6 @@
  "Choose the district.": "জেলা বাছুন।",
  "Read the terms of the weather service and accept them first.": "আগে আবহাওয়া সেবার শর্ত পড়ে সম্মতি দিন।",
  "the name": "নাম",
- "Only :a of this loan is left with :name.": ":name-এর এই ধারের বাকি আছে মাত্র :a।",
  "the message": "মেসেজ",
  "Loan taken": "ধার নেওয়া",
  "Loan given": "ধার দেওয়া",
@@ -250,5 +249,9 @@
  "Both are on the payroll, so they can’t become one.": "দুজনেই বেতনের তালিকায় আছেন, তাই এক করা যাবে না।",
  "Salary": "বেতন",
  "the name of the bank": "ব্যাংকের নাম",
- "the bank account number": "ব্যাংক অ্যাকাউন্ট নম্বর"
+ "the bank account number": "ব্যাংক অ্যাকাউন্ট নম্বর",
+ "The repayment date can’t be before the date of the entry.": "পরিশোধের তারিখ লেনদেনের তারিখের আগে হতে পারে না।",
+ "This entry was just changed. Look at the list again.": "এই হিসাব এইমাত্র বদলেছে। তালিকা আবার দেখুন।",
+ "That is more than what is left with :name. Paid back would be :a of :b.": ":name-এর বাকির চেয়ে বেশি হচ্ছে। :b-এর মধ্যে পরিশোধ হবে :a।",
+ "SMS sent to :n people.": ":n জনকে এসএমএস পাঠানো হয়েছে।"
 }

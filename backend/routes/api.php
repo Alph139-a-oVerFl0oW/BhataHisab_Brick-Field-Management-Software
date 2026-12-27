@@ -70,7 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('cashbook/search', [CashController::class, 'search'])->middleware('access:cash');
     Route::get('loans', [LoanController::class, 'index'])->middleware('access:loans');
     Route::get('loans/{id}', [LoanController::class, 'show'])->whereNumber('id')->middleware('access:loans');
-    Route::get('payables', [PayableController::class, 'index'])->middleware(['role:ceo,manager,accountant', 'access:dues']);
+    Route::get('payables', [PayableController::class, 'index'])->middleware('access:loans');
     Route::get('phones', [OfficeController::class, 'phones'])->middleware('access:people');
     Route::get('weather', [OfficeController::class, 'weather']);
     Route::get('sales', [SaleController::class, 'index'])->middleware('access:sales');
@@ -114,6 +114,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('access:loans')->group(function () {
             Route::post('loans', [LoanController::class, 'save']);
             Route::post('loans/person', [LoanController::class, 'person']);
+            Route::post('loans/delete', [LoanController::class, 'delete']);
             Route::post('loans/sms', [LoanController::class, 'message']);
         });
         Route::post('phones', [OfficeController::class, 'savePhone'])->middleware('access:people');

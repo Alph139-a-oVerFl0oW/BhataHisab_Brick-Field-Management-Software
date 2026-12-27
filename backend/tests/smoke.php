@@ -464,7 +464,7 @@ $check('employees see no salaries', $api('GET', 'payroll')[0], 403);
 $token = $boss;
 
 // ---- payables and receivables
-$owe = function (string $n) use ($api) { $o = []; foreach ($api('GET', 'payables')[1]['rows'] as $x) { if ($x['name'] === $n) { $o[$x['kind']] = $x['amount']; } } ksort($o); return $o; };
+$owe = function (string $n) use ($api) { $all = $api('GET', 'payables')[1]; $o = []; foreach ($all['rows'] as $x) { if ($x['name'] === $n) { $o[$x['kind']] = $x['amount']; } } foreach ($all['people'] as $x) { if ($x['name'] === $n && $x['net']) { $o['loan'] = $x['net']; } } ksort($o); return $o; };
 $check('loans are in both lists with their side', [$owe('Palash Loan'), $owe('Baten Loan')], [['loan' => 3000], ['loan' => -80000]]);
 $pid = DB::table('parties')->insertGetId(['name' => 'Bill Man', 'type' => 'majee', 'created_at' => now()]);
 $line = fn (array $x) => DB::table('entries')->insert($x + ['date' => $now, 'kind' => 'out', 'account' => 'cash', 'category' => 'majee', 'party_id' => $pid, 'particulars' => 'x']);
@@ -479,6 +479,22 @@ $check('customer dues agree with the overview', round(array_sum(array_map(fn ($x
 $token = $user('field1');
 $check('employees do not see it', $api('GET', 'payables')[0], 403);
 $token = $boss;
+
+// ---- entries with a repayment date and witnesses
+$new = ['kind' => 'loan_given', 'party' => 'Witness Man', 'amount' => '1000', 'cash' => 'on', 'return_on' => today()->addDays(30)->toDateString(), 'witness1' => 'Kakon', 'witness2' => 'Saiful', 'note' => 'For a cow'];
+$check('it can not come back before it was given', $lend(['return_on' => $yes] + $new)[0], 422);
+$lend($new);
+$who = (string) $lp('Witness Man')['id'];
+$e = $api('GET', "loans/$who")[1]['rows'][0];
+$check('repayment date, witnesses and reason', [$e['return_on'], $e['witness1'], $e['witness2'], $e['particulars'], $lp('Witness Man')['return_on']], [$new['return_on'], 'Kakon', 'Saiful', 'For a cow', $new['return_on']]);
+$cash = $inHand();
+$fix = ['id' => (string) $e['id'], 'amount' => '1500'] + $new;
+$check('an entry is corrected, not doubled', [$lend($fix)[0], $lp('Witness Man')['net'], $inHand()], [200, 1500, $cash - 500]);
+$lend(['kind' => 'loan_back', 'party_id' => $who, 'amount' => '1200', 'cash' => 'on']);
+$check('it can not become less than what came back', [$lend(['amount' => '1100'] + $fix)[0], $api('POST', 'loans/delete', ['id' => (string) $e['id']])[0]], [422, 422]);
+$back = $api('GET', "loans/$who")[1]['rows'][1];
+$check('entries are deleted one by one', [$api('POST', 'loans/delete', ['id' => (string) $back['id']])[0], $api('POST', 'loans/delete', ['id' => (string) $e['id']])[1]['go'] ?? null, $inHand(), DB::table('loan_details')->where('entry_id', $e['id'])->count()], [200, '/payables', $cash + 1000, 0]);
+$check('other entries are not deleted here', $api('POST', 'loans/delete', ['id' => (string) DB::table('entries')->where('category', 'sale')->value('id')])[0], 422);
 
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);
