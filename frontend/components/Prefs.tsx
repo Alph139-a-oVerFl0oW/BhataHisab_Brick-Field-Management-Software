@@ -1,4 +1,5 @@
 'use client';
+import { Moon, Sun } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUi } from './UiProvider';
 import { LANG_COOKIE, THEME_COOKIE } from '@/lib/ui-core';
@@ -18,7 +19,7 @@ export function Prefs() {
   return (
     <div className="prefs">
       <button type="button" lang={lang === 'bn' ? 'en' : 'bn'} onClick={() => { keep(LANG_COOKIE, lang === 'bn' ? 'en' : 'bn'); router.refresh(); }}>{lang === 'bn' ? 'English' : 'বাংলা'}</button>
-      <button type="button" onClick={flip}><span className="to-dark">{tr('Dark mode')}</span><span className="to-light">{tr('Light mode')}</span></button>
+      <button type="button" onClick={flip}><span className="to-dark"><Moon size={16} aria-hidden />{tr('Dark mode')}</span><span className="to-light"><Sun size={16} aria-hidden />{tr('Light mode')}</span></button>
     </div>
   );
 }

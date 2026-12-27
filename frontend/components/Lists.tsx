@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ui } from '@/lib/ui';
@@ -20,7 +21,7 @@ export async function Finder({ q, from, to, search, keep = {}, one, reset, child
   return (
     <form className="filter noprint">
       {Object.entries(keep).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}
-      {search && <label className="grow">{tr('Search')}<input type="search" name="q" defaultValue={q} key={q} placeholder={search} maxLength={80} /></label>}
+      {search && <label className="grow">{tr('Search')}<span className="searchbox"><Search size={18} aria-hidden /><input type="search" name="q" defaultValue={q} key={q} placeholder={search} maxLength={80} /></span></label>}
       {from !== undefined && <label>{one ? tr('Date') : tr('From')}<input type="date" name="from" defaultValue={from ?? ''} key={from} /></label>}
       {to !== undefined && !one && <label>{tr('To')}<input type="date" name="to" defaultValue={to ?? ''} key={`to${to}`} /></label>}
       {children}

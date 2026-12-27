@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { ui } from '@/lib/ui';
 import { get, requireUser } from '@/lib/api';
@@ -21,7 +22,7 @@ export default async function Challans({ searchParams }: { searchParams: Search 
   return (
     <div className="stack">
       <ListHead title={tr(shown && shown !== today ? 'Challans of {d}' : LISTS[list], { d: day(shown) })} sub={shown === today ? day(today, true) : list === 'waiting' ? tr('Sold bricks that are not all delivered yet.') : from || to ? [day(from), day(to)].filter(Boolean).join(' – ') : undefined}
-        tabs={(Object.keys(LISTS) as (keyof typeof LISTS)[]).map((k) => [link('/sales', { show: k === 'today' ? undefined : k }), tr(LISTS[k]), k === list])}>{office && <Link className="btn" href="/sales/new">{tr('New challan')}</Link>}</ListHead>
+        tabs={(Object.keys(LISTS) as (keyof typeof LISTS)[]).map((k) => [link('/sales', { show: k === 'today' ? undefined : k }), tr(LISTS[k]), k === list])}>{office && <Link className="btn" href="/sales/new"><Plus size={18} aria-hidden />{tr('New challan')}</Link>}</ListHead>
       <Finder q={q} search={tr('Challan no, name, phone or address')} from={shown ?? from ?? null} to={to ?? null} one={list === 'today'} keep={{ show: list === 'today' ? undefined : list }} reset={q || from || to ? link('/sales', { show: list === 'today' ? undefined : list }) : undefined} />
       <dl className="figures"><div><dt>{tr('Challans')}</dt><dd>{num(sum.n)}</dd></div><div><dt>{tr('Bricks')}</dt><dd>{num(sum.qty)}</dd></div>{list === 'waiting' && <div><dt>{tr('Still to deliver')}</dt><dd>{num(sum.qty - sum.delivered)}</dd></div>}<div><dt>{tr('Total')}</dt><dd>{tk(sum.total)}</dd></div><div><dt>{tr('Paid')}</dt><dd>{tk(sum.paid)}</dd></div><div><dt>{tr('Due')}</dt><dd className={sum.due > 0 ? 'bad' : ''}>{tk(sum.due)}</dd></div></dl>
       <div className="sheet"><Cards>

@@ -1,3 +1,5 @@
+import { HandCoins, Truck } from 'lucide-react';
+import { Popup } from '@/components/Window';
 import { ui } from '@/lib/ui';
 import { get, getFormData, getSettings, requireUser } from '@/lib/api';
 import Link from 'next/link';
@@ -25,7 +27,7 @@ export default async function SalePage({ params, searchParams }: { params: Promi
   const wait: Wait | null = left.length ? { id: s.id, no: s.no, date: s.date, area: s.area, address: s.address, note: s.note, deliver_on: s.deliver_on, customer: s.name, phone: s.phone, due, types: left.map((x) => ({ type: x.type, qty: x.qty, delivered: 0, left: x.qty })) } : null;
   return (
     <div className="stack">{sp.print === '1' && <AutoPrint />}
-      <div className="head"><h1 className="noprint">{tr('Challan')}{' '}{s.no}</h1><div className="row noprint"><Link className="btn quiet" href="/sales">{tr('Challans')}</Link><PrintButton label={tr('Print challan')} /></div></div>
+      <div className="head"><h1 className="noprint">{tr('Challan')}{' '}{s.no}</h1><div className="row noprint"><Link className="btn quiet" href="/sales">{tr('Challans')}</Link><PrintButton label={tr('Print challan')} />{edit && <Popup label={tr('Edit')} title={tr('Edit this sale')} look="btn quiet" wide><SaleForm options={options} brickTypes={co.brickTypes} initial={{ ...s, party: partyLabel(s) }} /></Popup>}{wait && user.access.includes('deliveries') && <Popup label={tr('Add a delivery')} look="btn soft" wide icon={<Truck size={18} aria-hidden />}><DeliveryForm sales={[wait]} date={todayDhaka()} office={edit} sms={false} /></Popup>}{edit && due > 0 && <Popup label={tr('Receive payment')} icon={<HandCoins size={18} aria-hidden />}><EntryForm kind="in" options={options} only={['sale']} submit={tr('Save payment')} initial={{ date: todayDhaka(), category: 'sale', sale_id: s.id, sale_no: s.no, party: partyLabel(s), particulars: `${tr('Due')} ${s.no} ${s.name}`, amount: due }} /></Popup>}{edit && <Delete action={deleteSale} id={s.id} what={`${tr('Challan')} ${s.no}`} label={tr('Delete this sale')} />}</div></div>
       <div className="sheet">
         <div className="head" style={{ marginBottom: 14 }}><div><h2 style={{ fontSize: 23 }}>{co.company}</h2><p>{[co.address, co.phone].filter(Boolean).join(', ')}</p></div><div className="num"><p className="strong" style={{ color: 'inherit' }}>{tr('Challan')}{' '}{s.no}</p><p>{day(s.date)}</p></div></div>
         <p style={{ marginBottom: 12 }}><Link className="strong" href={`/parties/${s.customer_id}`}>{s.name}</Link>{s.phone && `, ${s.phone}`}{(s.address || s.area) && <><br />{[s.address, s.area].filter(Boolean).join(', ')}</>}{s.vehicle && <><br />{tr('Vehicle')}{' '}{s.vehicle}</>}</p>
@@ -39,13 +41,8 @@ export default async function SalePage({ params, searchParams }: { params: Promi
       </div>
       <div className="two noprint">
         <section className="sheet"><h2>{tr('Payments')}</h2><table><tbody>{pays.map((p) => <tr key={p.id}><td>{edit ? <Link href={`/entries/${p.id}`}>{day(p.date)}</Link> : day(p.date)}{p.receipt && <span className="sub">{p.receipt === 'advance' ? tr('from the customer’s advance') : tr('with a due collection')}</span>}</td><td className="num">{p.kind === 'out' ? '−' : ''}{num(p.amount)}</td></tr>)}{!pays.length && <tr><td className="empty">{tr('No payment received yet.')}</td></tr>}</tbody></table></section>
-        {edit && due > 0 && <section className="sheet"><h2>{tr('Receive payment')}</h2><EntryForm kind="in" options={options} only={['sale']} submit={tr('Save payment')} initial={{ date: todayDhaka(), category: 'sale', sale_id: s.id, sale_no: s.no, party: partyLabel(s), particulars: `${tr('Due')} ${s.no} ${s.name}`, amount: due }} /></section>}
+        {s.items.length > 0 && <section className="sheet"><h2>{tr('Deliveries')}</h2><table><tbody>{deliveries.map((d) => <tr key={d.id}><td>{user.access.includes('deliveries') ? <Link href={`/deliveries/${d.id}`}>{day(d.date)}</Link> : day(d.date)}<span className="sub">{[d.vehicle, d.driver, d.note].filter(Boolean).join(', ')}</span></td><td>{d.items.map((i) => `${tr(i.type)}: ${num(i.qty)}`).join(', ')}</td><td className="num">{edit && <Delete action={deleteDelivery} id={d.id} what={tr('this delivery')} />}</td></tr>)}{!deliveries.length && <tr><td className="empty">{tr('Nothing delivered yet.')}</td></tr>}</tbody></table></section>}
       </div>
-      {s.items.length > 0 && <div className="two noprint">
-        <section className="sheet"><h2>{tr('Deliveries')}</h2><table><tbody>{deliveries.map((d) => <tr key={d.id}><td>{user.access.includes('deliveries') ? <Link href={`/deliveries/${d.id}`}>{day(d.date)}</Link> : day(d.date)}<span className="sub">{[d.vehicle, d.driver, d.note].filter(Boolean).join(', ')}</span></td><td>{d.items.map((i) => `${tr(i.type)}: ${num(i.qty)}`).join(', ')}</td><td className="num">{edit && <Delete action={deleteDelivery} id={d.id} what={tr('this delivery')} />}</td></tr>)}{!deliveries.length && <tr><td className="empty">{tr('Nothing delivered yet.')}</td></tr>}</tbody></table></section>
-        {wait && user.access.includes('deliveries') && <section className="sheet"><h2>{tr('Add a delivery')}</h2><DeliveryForm sales={[wait]} date={todayDhaka()} office={edit} sms={false} /></section>}
-      </div>}
-      {edit && <details className="sheet noprint" open={!s.items.length}><summary>{tr('Edit this sale')}</summary><SaleForm options={options} brickTypes={co.brickTypes} initial={{ ...s, party: partyLabel(s) }} /><div style={{ marginTop: 16 }}><Delete action={deleteSale} id={s.id} what={`${tr('Challan')} ${s.no}`} label={tr('Delete this sale')} /></div></details>}
     </div>
   );
 }

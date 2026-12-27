@@ -1,10 +1,11 @@
 'use client';
+import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useUi } from './UiProvider';
 import { ActionForm } from './ActionForm';
 import { Avatar } from './Avatar';
 import { Photo } from './Photo';
-import { Dialog } from './Dialog';
+import { Dialog } from './Window';
 import { deleteShift, deleteUser, saveCredentials, saveShift, saveUser } from '@/app/actions';
 import type { Role } from '@/lib/constants';
 import { PAGES, PAGE_GROUPS, USUAL, type Page } from '@/lib/access';
@@ -21,16 +22,14 @@ const ROLES: [Role, string][] = [
 export function UserBoard({ users, shifts, me }: { users: Person[]; shifts: Shift[]; me: number }) {
   const { tr, num, digits } = useUi();
   const [open, setOpen] = useState<Open>(null);
-  const [note, setNote] = useState('');
-  const done = (m?: string) => { setOpen(null); setNote(m ?? ''); };
-  const show = (o: Open) => { setNote(''); setOpen(o); };
+  const done = () => setOpen(null);
+  const show = (o: Open) => setOpen(o);
   const time = (t: string) => { const [h, m] = t.split(':').map(Number); return `${digits(h % 12 || 12)}:${digits(String(m).padStart(2, '0'))} ${tr(h < 12 ? 'AM' : 'PM')}`; };
   const off = (w: string) => w.split(',').filter(Boolean).map((d) => tr(DAYS[Number(d)])).join(', ') || tr('None');
   return (
     <div className="stack">
       <div className="head"><div><h1>{tr('Users & access')}</h1><p>{tr('Create accounts for your team, give each person a role, and choose which pages they can open.')}</p></div>
-        <button className="btn" onClick={() => show({ kind: 'user' })}>{tr('Create new user')}</button></div>
-      <p role="status" className="msg ok" hidden={!note}>{note}</p>
+        <button className="btn" onClick={() => show({ kind: 'user' })}><UserPlus size={18} aria-hidden />{tr('Create new user')}</button></div>
       <section className="sheet">
         <h2>{tr('Users')} ({num(users.length)})</h2>
         <ul className="people">{users.map((u) => {
@@ -68,7 +67,7 @@ export function UserBoard({ users, shifts, me }: { users: Person[]; shifts: Shif
   );
 }
 
-function UserForm({ user, shifts, me, done }: { user?: Person; shifts: Shift[]; me: number; done: (m?: string) => void }) {
+function UserForm({ user, shifts, me, done }: { user?: Person; shifts: Shift[]; me: number; done: () => void }) {
   const { tr } = useUi();
   const off = user ? user.weekends.split(',') : ['5'];
   const [role, setRole] = useState<Role>(user?.role ?? 'employee'), [pages, setPages] = useState<Page[]>(user?.access ?? USUAL[user?.role ?? 'employee']);

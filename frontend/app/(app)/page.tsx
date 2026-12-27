@@ -18,7 +18,7 @@ export default async function OverviewPage() {
   return (
     <div className="stack">
       <div className="head"><div><h1>{day(today, true)}</h1><p>{last === today ? tr('Today’s cash book has entries.') : tr('Last entry in the cash book: {d}.', { d: day(last) })}</p></div>
-        <div className="row"><Link className="btn" href="/cashbook">{tr('Open today’s cash book')}</Link>{can('sales') && <Link className="btn quiet" href="/sales/new">{tr('New brick sale')}</Link>}</div></div>
+        <div className="row"><Link className="btn" href="/cashbook">{tr('Open today’s cash book')}</Link>{can('sales') && <Link className="btn quiet" href="/sales/new">{tr('New challan')}</Link>}</div></div>
       <dl className="figures">
         <div><dt>{tr('Cash in hand')}</dt><dd>{tk(inHand)}</dd></div>
         <div><dt>{tr('Received today')}</dt><dd>{tk(v.in)}</dd></div>
@@ -46,7 +46,7 @@ async function FieldHome({ today, stock, pages, office }: { today: string; stock
   return (
     <div className="stack"><h1>{day(today, true)}</h1>
       <dl className="figures"><div><dt>{tr('Raw bricks')}</dt><dd>{num(stock.raw)}</dd></div><div><dt>{tr('In the kiln')}</dt><dd>{num(stock.kiln)}</dd></div><div><dt>{tr('Finished bricks in the field')}</dt><dd>{num(stock.ready)}</dd></div><div><dt>{tr('Waiting for delivery')}</dt><dd>{num(stock.waiting)}</dd></div></dl>
-      <div className="row">{pages.includes('production') && <Link className="btn" href="/production">{tr('Add production')}</Link>}{pages.includes('deliveries') && <Link className="btn" href="/deliveries">{tr('Add a delivery')}</Link>}{office && pages.includes('sales') && <Link className="btn" href="/sales/new">{tr('New brick sale')}</Link>}{pages.includes('materials') && <Link className="btn quiet" href="/materials">{tr('Raw materials')}</Link>}{pages.includes('labour') && <Link className="btn quiet" href="/labour">{tr('Count a team')}</Link>}</div></div>
+      <div className="row">{pages.includes('production') && <Link className="btn" href="/production">{tr('Add production')}</Link>}{pages.includes('deliveries') && <Link className="btn" href="/deliveries">{tr('Add a delivery')}</Link>}{office && pages.includes('sales') && <Link className="btn" href="/sales/new">{tr('New challan')}</Link>}{pages.includes('materials') && <Link className="btn quiet" href="/materials">{tr('Raw materials')}</Link>}{pages.includes('labour') && <Link className="btn quiet" href="/labour">{tr('Count a team')}</Link>}</div></div>
   );
 }
 async function Empty({ role }: { role: string }) {
