@@ -112,7 +112,7 @@ class CashController extends Controller
             PaymentController::releaseDocuments($e, $files);
             DB::table('entries')->where('id', $e->id)->delete();
             Khata::log('deleted', 'cash entry', Khata::day($e->date).": $e->particulars, ".Khata::tk($e->amount), $e);
-            return Khata::ok('Entry deleted.', [], $e->account === 'cash' ? "/cashbook?date=$e->date" : ($e->account === 'old' ? '/loans' : '/parties'));
+            return Khata::ok('Entry deleted.', [], $e->account === 'cash' ? "/cashbook?date=$e->date" : ($e->account === 'old' ? '/payables' : '/parties'));
         });
         PaymentController::removeFiles($files);
         return $answer;
