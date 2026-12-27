@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useUi } from './UiProvider';
 import { ActionForm } from './ActionForm';
 import { Avatar } from './Avatar';
 import { Photo } from './Photo';
+import { Dialog } from './Dialog';
 import { deleteShift, deleteUser, saveCredentials, saveShift, saveUser } from '@/app/actions';
 import type { Role } from '@/lib/constants';
 import { PAGES, PAGE_GROUPS, USUAL, type Page } from '@/lib/access';
@@ -102,11 +103,4 @@ function Password({ label, hint, required }: { label: string; hint: string; requ
   const [v, setV] = useState('');
   const make = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(12)); setV([...r].map((n) => a[n % a.length]).join('').replace(/(.{4})(.{4})/, '$1-$2-')); };
   return <div className="wide pass"><label>{label}{' '}<span className="hint">{hint}</span><input name="password" value={v} onChange={(e) => setV(e.target.value)} minLength={8} maxLength={72} required={required} autoComplete="off" autoCapitalize="none" spellCheck={false} /></label><button type="button" className="btn quiet" onClick={make}>{tr('Make one')}</button></div>;
-}
-
-function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
-  const { tr } = useUi();
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} onClose={close} aria-label={title}><div className="head"><h2>{title}</h2><button type="button" className="btn quiet" onClick={() => ref.current?.close()}>{tr('Close')}</button></div>{children}</dialog>;
 }

@@ -13,8 +13,8 @@ import { logout } from '@/app/actions';
 type Item = [href: string, label: string, page?: Page | 'ceo'];
 const GROUPS: Item[][] = [
   [['/', 'Overview'], ['/users', 'Users & access', 'ceo']],
-  [['/cashbook', 'Cash book', 'cash'], ['/sales', 'Brick sales', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Dues & SMS', 'dues']],
-  [['/production', 'Production & stock', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
+  [['/sales', 'Challans', 'sales'], ['/deliveries', 'Deliveries', 'deliveries'], ['/dues', 'Due khata', 'dues'], ['/deposits', 'Advance deposits', 'dues'], ['/cashbook', 'Cash book', 'cash'], ['/payments', 'Payment khata', 'cash']],
+  [['/loads', 'Load khata', 'production'], ['/production', 'Production & stock', 'production'], ['/rounds', 'Kiln rounds', 'rounds'], ['/materials', 'Raw materials', 'materials'], ['/purchases', 'Coal & purchases', 'purchases'], ['/labour', 'Labour & salary', 'labour']],
   [['/parties', 'People & ledgers', 'people'], ['/loans', 'Loans', 'loans'], ['/advances', 'Season advances', 'advances']],
   [['/profit', 'Profit & loss', 'profit'], ['/areas', 'Sales by area', 'areas'], ['/reports', 'Reports', 'reports'], ['/activity', 'Activity log', 'activity']],
   [['/settings', 'Settings', 'ceo']],
@@ -25,7 +25,7 @@ export function Nav({ user }: { user: { name: string; role: Role; designation: s
   const path = usePathname(), router = useRouter();
   const [open, setOpen] = useState(false), [, start] = useTransition();
   const item = ([href, label]: Item) => (
-    <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) || (href === '/cashbook' && path.startsWith('/entries')) ? 'page' : undefined}>{tr(label)}</Link>
+    <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) || (href === '/cashbook' && path.startsWith('/entries')) || (href === '/dues' && path.startsWith('/receipts')) ? 'page' : undefined}>{tr(label)}</Link>
   );
   return (
     <header className="side">

@@ -11,21 +11,22 @@ import { PAY_TYPES } from '@/lib/constants';
 
 export const generateMetadata = async () => ({ title: (await ui()).tr('Cash book') });
 export default async function CashBook({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
-  const { tr, num, tk, day } = await ui();
+  const { tr, num, tk, day, time } = await ui();
   const user = await requireUser('cash');
   const { date: want } = await searchParams;
   if (want && !isDate(want)) redirect('/cashbook');
   const date = want ?? todayDhaka();
-  const [{ entries, opening, lock, close }, options, settings] = await Promise.all([
-    get<{ entries: Entry[]; opening: number; lock: string | null; close: { counted: number; computed: number; note: string | null; by: string } | null }>('cashbook', { date }), getFormData(), getSettings(),
+  const [{ entries, opening, lock, close, summary }, options, settings] = await Promise.all([
+    get<{ entries: Entry[]; summary: { t: string; v: number }[]; opening: number; lock: string | null; close: { counted: number; computed: number; note: string | null; by: string } | null }>('cashbook', { date }), getFormData(), getSettings(),
   ]);
   const ins = entries.filter((e) => e.kind === 'in'), outs = entries.filter((e) => e.kind === 'out');
   const sum = (l: Entry[]) => l.reduce((s, e) => s + e.amount, 0);
   const received = sum(ins), spent = sum(outs), closing = Math.round((opening + received - spent) * 100) / 100;
   const locked = lock != null && date <= lock, canEdit = !locked && user.role !== 'employee';
+  const part = (t: string) => summary.find((x) => x.t === t)?.v ?? 0;
   const list = (rows: Entry[], start: number) => rows.map((e, i) => (
     <tr key={e.id}><td>{num(start + i)}</td>
-      <td>{user.role === 'employee' ? e.particulars : <Link className="plain" href={`/entries/${e.id}`}>{e.particulars}</Link>}<span className="sub">{tr(e.category_name)}{e.pay_type && e.pay_type !== 'salary' ? `, ${tr(PAY_TYPES[e.pay_type as keyof typeof PAY_TYPES] ?? '').toLowerCase()}` : ''}{e.qty ? `, ${num(e.qty)} ${tr(e.unit ?? '')}` : ''}</span></td>
+      <td>{user.role === 'employee' ? e.particulars : <Link className="plain" href={`/entries/${e.id}`}>{e.particulars}</Link>}<span className="sub">{tr(e.category_name)}{e.pay_type && e.pay_type !== 'salary' ? `, ${tr(PAY_TYPES[e.pay_type as keyof typeof PAY_TYPES] ?? '').toLowerCase()}` : ''}{e.qty ? `, ${num(e.qty)} ${tr(e.unit ?? '')}` : ''}{e.at?.slice(0, 10) === date && `, ${time(e.at)}`}</span></td>
       <td className="num">{num(e.amount)}</td></tr>));
   return (
     <div className="stack">
@@ -34,6 +35,7 @@ export default async function CashBook({ searchParams }: { searchParams: Promise
           <Link className="btn quiet" href={`/cashbook?date=${addDays(date, -1)}`}>{tr('Previous day')}</Link><Link className="btn quiet" href={`/cashbook?date=${addDays(date, 1)}`}>{tr('Next day')}</Link>
           <form className="row"><input type="date" name="date" aria-label={tr('Go to date')} defaultValue={date} key={date} style={{ width: 160, margin: 0 }} /><button className="btn quiet">{tr('Go')}</button></form>
           <Link className="btn quiet" href={`/cashbook/month?m=${date.slice(0, 7)}`}>{tr('Whole month')}</Link><PrintButton /></div></div>
+      <form className="filter noprint" action="/cashbook/search"><label className="grow">{tr('Search the cash book')}<input type="search" name="q" required maxLength={80} placeholder={tr('Name, details or challan no')} /></label><button className="btn quiet">{tr('Search')}</button></form>
       {locked && !close && <p className="notice noprint">{tr('This day is closed because a later day was closed. The cash book is closed up to {d}.', { d: day(lock) })}</p>}
       <div>
         <div className="khata">
@@ -44,6 +46,7 @@ export default async function CashBook({ searchParams }: { searchParams: Promise
             <tbody>{outs.length ? list(outs, 1) : <tr><td colSpan={3} className="empty">{tr('Nothing spent on this day yet.')}</td></tr>}</tbody>
             <tfoot><tr><td /><td>{tr('Total')}</td><td className="num">{num(spent)}</td></tr></tfoot></table></div></section>
         </div>
+        <dl className="figures" style={{ borderTop: 0 }}>{[['Cash brick sales', part('sale')], ['Due collections', part('due')], ['Advance deposits', part('advance')], ['Other receipts', part('other')], ['Total payments', part('spent')]].map(([k, v]) => <div key={k}><dt>{tr(String(k))}</dt><dd>{tk(Number(v))}</dd></div>)}</dl>
         <div className="closing"><span>{tr('Cash left at the end of the day')}</span><b>{tk(closing)}</b></div>
       </div>
       {closing < 0 && <p className="notice">{tr('Cash is below zero. A receipt is probably missing, such as owner money or a loan.')}</p>}

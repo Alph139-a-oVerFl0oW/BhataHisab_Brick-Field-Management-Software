@@ -34,6 +34,13 @@ export function makeUi(lang: Lang) {
       const base = `${digits(dd)} ${(b ? MONTHS_BN : MONTHS)[m - 1]} ${digits(y)}`;
       return weekday ? `${(b ? DAYS_BN : DAYS)[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]}, ${base}` : base;
     },
+    /** 14:05 becomes 2:05 PM. */
+    time(at: string | null | undefined) {
+      const m = at?.match(/[ T](\d\d):(\d\d)/);
+      if (!m) return '';
+      const h = Number(m[1]);
+      return `${digits(h % 12 || 12)}:${digits(m[2])} ${tr(h < 12 ? 'AM' : 'PM')}`;
+    },
     monthName: (ym: string) => `${(b ? MONTHS_BN : MONTHS)[Number(ym.slice(5, 7)) - 1]} ${digits(ym.slice(0, 4))}`,
     partyLabel: (p: { name: string; type: string }) => `${p.name} (${tr(PARTY_TYPES[p.type as PartyType] ?? p.type)})`,
   };

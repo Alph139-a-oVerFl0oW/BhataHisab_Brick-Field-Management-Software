@@ -52,6 +52,14 @@ export async function deleteEntry(f: FormData) { return post('entries/delete', f
 export async function closeDay(f: FormData) { return post('days/close', fields(f)); }
 export async function reopenDay(f: FormData) { return post('days/reopen', fields(f)); }
 export async function saveSale(f: FormData) { return post('sales', fields(f)); }
+export async function savePayment(f: FormData) { return post('payments', fields(f)); }
+export async function deletePayment(f: FormData) { return post('payments/delete', fields(f)); }
+export async function deleteDocument(f: FormData) { return post('documents/delete', fields(f)); }
+export async function collectDue(f: FormData) { return post('receipts/due', fields(f)); }
+export async function saveDeposit(f: FormData) { return post('receipts/advance', fields(f)); }
+export async function settleAdvance(f: FormData) { return post('receipts/settle', fields(f)); }
+export async function savePromise(f: FormData) { return post('dues/promise', fields(f)); }
+export async function planDelivery(f: FormData) { return post('deliveries/plan', fields(f)); }
 export async function deleteSale(f: FormData) { return post('sales/delete', fields(f)); }
 export async function saveParty(f: FormData) { return post('parties', fields(f)); }
 export async function mergeParty(f: FormData) { return post('parties/merge', fields(f)); }
