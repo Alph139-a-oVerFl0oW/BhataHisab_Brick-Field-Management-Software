@@ -422,5 +422,36 @@ $token = $user('field1');
 $check('employees see the weather, not loans or numbers', [$api('GET', 'weather')[0], $api('POST', 'weather', ['place' => 'dhaka'])[0], $api('GET', 'loans')[0], $api('GET', 'phones')[0]], [200, 403, 403, 403]);
 $token = $boss;
 
+// ---- payroll
+$pr = fn (string $n, string $m = '2026-11') => array_values(array_filter($api('GET', 'payroll', ['month' => $m])[1]['rows'], fn ($x) => $x['name'] === $n))[0] ?? null;
+$salary = fn (string $d, string $v) => $api('POST', 'entries', ['kind' => 'out', 'category' => 'salary', 'party' => 'Rahman Payroll (Staff)', 'particulars' => 'Rahman Payroll advance', 'account' => 'direct', 'amount' => $v, 'date' => $d])[0];
+$api('POST', 'payroll/staff', ['party' => 'Rahman Payroll', 'designation' => 'Guard', 'base' => '9000', 'start_month' => '2026-11']);
+$rid = (string) $pr('Rahman Payroll')['id'];
+$check('nobody is on the payroll twice, or before starting', [$api('POST', 'payroll/staff', ['party' => 'Rahman Payroll', 'base' => '1'])[0], $pr('Rahman Payroll', '2026-10')], [422, null]);
+$salary('2026-11-10', '2000');
+$api('POST', 'payroll/edit', ['id' => $rid, 'month' => '2026-11', 'absent' => '2', 'bonus' => '500', 'cut' => '100']);
+$x = $pr('Rahman Payroll');
+$check('the salary is worked out', [$x['absent_cut'], $x['net'], $x['taken'], $x['left']], [600, 8800, 2000, 6800]);
+$check('cuts stay below the salary', $api('POST', 'payroll/edit', ['id' => $rid, 'month' => '2026-11', 'cut' => '9001'])[0], 422);
+$cash = $inHand();
+$pay = fn (string $m, array $more = []) => $api('POST', 'payroll/pay', $more + ['item_id' => [$rid], 'month' => $m, 'date' => $now, 'cash' => 'on'])[0];
+$check('the tick pays only what is left', [$pay('2026-11'), $inHand(), $pr('Rahman Payroll')['paid'], $pr('Rahman Payroll')['left']], [200, $cash - 6800, 6800, 0]);
+$check('a second tick pays nothing', [$pay('2026-11'), $inHand()], [200, $cash - 6800]);
+$e = DB::table('entries')->where('source', 'payroll')->first();
+$check('its money cannot be changed behind it', [$api('POST', 'entries/delete', ['id' => (string) $e->id])[0], $api('POST', 'payments/delete', ['entry_id' => (string) $e->id])[0], $api('POST', 'payroll/edit', ['id' => $rid, 'month' => '2026-11'])[0]], [422, 422, 422]);
+$check('November paid in December is not an advance for December', $pr('Rahman Payroll', '2026-12')['taken'], 0);
+$salary('2026-11-29', '10000');
+$check('money given after the tick counts for the next month', [$pr('Rahman Payroll', '2026-12')['taken'], $pr('Rahman Payroll', '2026-12')['left'], $pr('Rahman Payroll', '2026-12')['ahead']], [10000, 0, 1000]);
+$api('POST', 'payroll/staff', ['id' => $rid, 'base' => '12000', 'start_month' => '2026-11', 'active' => 'on']);
+$check('a raise leaves paid months alone', [$pr('Rahman Payroll')['base'], $pr('Rahman Payroll', '2026-12')['base']], [9000, 12000]);
+$api('POST', 'payroll/staff', ['id' => $rid, 'base' => '9000', 'start_month' => '2026-11', 'active' => 'on']);
+$pay('2026-12');
+$check('what was paid ahead moves on', [$pr('Rahman Payroll', '2027-01')['taken'], $pr('Rahman Payroll', '2027-01')['left']], [1000, 8000]);
+$undo = fn (string $m) => $api('POST', 'payroll/undo', ['id' => $rid, 'month' => $m])[0];
+$check('ticks go back one by one, with the money', [$undo('2026-11'), $undo('2026-12'), $undo('2026-11'), $inHand() - $cash, $pr('Rahman Payroll')['left']], [422, 200, 200, 0, 0]);
+$token = $user('field1');
+$check('employees see no salaries', $api('GET', 'payroll')[0], 403);
+$token = $boss;
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

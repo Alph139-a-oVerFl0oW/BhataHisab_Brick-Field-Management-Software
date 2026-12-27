@@ -67,6 +67,7 @@ class CashController extends Controller
         return Khata::save(function () use ($in, $id, $date, $amount, $kind, $account, $qty, $pay) {
             $cat = DB::table('categories')->where(['id' => $in->str('category'), 'kind' => $kind])->first() ?? throw new Problem('Choose a category.');
             $old = $id ? Khata::find('entries', $id, 'This entry was already deleted.') : null;
+            PayrollController::guard($old);
             if ($account === 'old' && ($old?->account !== 'old' || ! str_starts_with($cat->id, 'loan_'))) { // only old loans live outside every cash book
                 throw new Problem('Choose a category.');
             }
@@ -104,6 +105,7 @@ class CashController extends Controller
         $files = [];
         $answer = Khata::save(function () use ($r, &$files) {
             $e = Khata::find('entries', (new Input($r))->id(), 'This entry was already deleted.');
+            PayrollController::guard($e);
             if ($e->account === 'cash') {
                 Khata::checkOpen($e->date);
             }

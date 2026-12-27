@@ -75,7 +75,10 @@ class PeopleController extends Controller
                 DB::table('sales')->where('id', $dues[0]->id)->update(['total' => $dues[0]->total + $dues[1]->total]);
                 DB::table('sales')->where('id', $dues[1]->id)->delete();
             }
-            foreach (['entries' => 'party_id', 'bills' => 'party_id', 'production' => 'party_id', 'sales' => 'customer_id'] as $table => $col) {
+            if (DB::table('payroll_staff')->whereIn('party_id', [$from->id, $into->id])->count() === 2) {
+                throw new Problem('Both are on the payroll, so they can’t become one.');
+            }
+            foreach (['payroll_staff' => 'party_id', 'payslips' => 'party_id', 'entries' => 'party_id', 'bills' => 'party_id', 'production' => 'party_id', 'sales' => 'customer_id'] as $table => $col) {
                 DB::table($table)->where($col, $from->id)->update([$col => $into->id]);
             }
             DB::table('parties')->where('id', $into->id)->update(['pay_on' => $into->pay_on ?? $from->pay_on, 'due_note' => $into->due_note ?? $from->due_note]);
