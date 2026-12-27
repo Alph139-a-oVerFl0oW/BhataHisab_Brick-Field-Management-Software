@@ -370,5 +370,15 @@ $token = $user('field1');
 $check('employees see no vehicle khata', [$api('GET', 'vehicles')[0], $api('POST', 'fares', ['place' => 'x', 'fare' => '1'])[0]], [403, 403]);
 $token = $boss;
 
+// ---- raw materials stay within the stock
+$mat = fn (string $n) => array_values(array_filter($api('GET', 'materials')[1]['materials'], fn ($x) => $x['name'] === $n))[0] ?? null;
+$sand = $mat('Sand');
+$put = fn (string $kind, string $n) => $api('POST', 'materials/move', ['material_id' => (string) $sand['id'], 'kind' => $kind, 'qty' => $n, 'date' => $date])[0];
+$check('no more than the stock can be used', [$put('used', (string) ($sand['stock'] + 3)), $put('added', '10'), $put('used', '4')], [422, 200, 200]);
+$check('the rest stays', $mat('Sand')['stock'], $sand['stock'] + 6);
+$check('a material with records stays', $api('POST', 'materials/delete', ['id' => (string) $sand['id']])[0], 422);
+$api('POST', 'materials', ['name' => 'Mistake', 'unit' => '2', 'category' => 'sand']);
+$check('one added by mistake goes', [$api('POST', 'materials/delete', ['id' => (string) $mat('Mistake')['id']])[0], $mat('Mistake')], [200, null]);
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

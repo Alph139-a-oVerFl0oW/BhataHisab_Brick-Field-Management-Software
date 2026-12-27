@@ -281,8 +281,12 @@ class FieldController extends Controller
             $m = Khata::find('materials', $in->id('material_id'), 'Choose a material.');
             $note = $in->opt('note');
             $round = $kind === 'counted' ? null : $in->id('round_id'); // a count is not one round's use
+            $has = self::materialStock($m->id)[0]['stock'];
+            if (in_array($kind, ['used', 'lost'], true) && $n > $has + 0.0001) {
+                throw new Problem('Only :n :unit of :name is in stock. Record what was bought first, or count the stock.', ['n' => Khata::num(max(0, $has)), 'unit' => __($m->unit), 'name' => __($m->name)]);
+            }
             if ($kind === 'counted') { // the real stock was measured, so the book is moved to match it
-                $diff = round($n - self::materialStock($m->id)[0]['stock'], 3);
+                $diff = round($n - $has, 3);
                 if ($diff == 0) {
                     return Khata::ok('The stock already matches.');
                 }
@@ -301,6 +305,20 @@ class FieldController extends Controller
             $u = Khata::find('material_moves', (new Input($r))->id(), 'Already deleted.');
             DB::table('material_moves')->where('id', $u->id)->delete();
             Khata::log('deleted', 'material', Khata::day($u->date), $u);
+            return Khata::ok('Deleted.');
+        });
+    }
+
+    /** Only a material without records can go, so no kiln round loses what it used. */
+    public function deleteMaterial(Request $r)
+    {
+        return Khata::save(function () use ($r) {
+            $m = Khata::find('materials', (new Input($r))->id(), 'Already deleted.');
+            if ($n = DB::table('material_moves')->where('material_id', $m->id)->count()) {
+                throw new Problem(':name has :n records. Delete those from “All records” first.', ['name' => __($m->name), 'n' => $n]);
+            }
+            DB::table('materials')->where('id', $m->id)->delete();
+            Khata::log('deleted', 'material', $m->name, $m);
             return Khata::ok('Deleted.');
         });
     }
