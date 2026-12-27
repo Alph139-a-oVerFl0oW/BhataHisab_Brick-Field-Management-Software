@@ -45,11 +45,6 @@ class CashController extends Controller
         return ['entry' => Khata::one(Khata::ENTRY.' where e.id = ?', [$id]) ?? abort(404), 'lock' => Khata::closedUpTo()];
     }
 
-    public function loans()
-    {
-        return ['rows' => Khata::rows(Khata::ENTRY." where e.category in ('loan_in','loan_out','loan_given','loan_back') order by e.date desc, e.id desc")];
-    }
-
     /** Money paid outside the cash book in this season. */
     public function advances()
     {
@@ -63,7 +58,7 @@ class CashController extends Controller
         $date = $in->date();
         $amount = $in->amount();
         $kind = $in->str('kind');
-        $account = $in->str('account') === 'direct' ? 'direct' : 'cash';
+        $account = in_array($in->str('account'), ['direct', 'old'], true) ? $in->str('account') : 'cash';
         $qty = $in->num('qty', 'Quantity');
         $pay = $in->opt('pay_type');
         if ($pay && ! in_array($pay, config('brickfield.pay_types'), true)) {
@@ -72,6 +67,9 @@ class CashController extends Controller
         return Khata::save(function () use ($in, $id, $date, $amount, $kind, $account, $qty, $pay) {
             $cat = DB::table('categories')->where(['id' => $in->str('category'), 'kind' => $kind])->first() ?? throw new Problem('Choose a category.');
             $old = $id ? Khata::find('entries', $id, 'This entry was already deleted.') : null;
+            if ($account === 'old' && ($old?->account !== 'old' || ! str_starts_with($cat->id, 'loan_'))) { // only old loans live outside every cash book
+                throw new Problem('Choose a category.');
+            }
             if ($account === 'cash' || $old?->account === 'cash') {
                 Khata::checkOpen(...array_filter([$date, $old?->date]));
             }
@@ -112,7 +110,7 @@ class CashController extends Controller
             PaymentController::releaseDocuments($e, $files);
             DB::table('entries')->where('id', $e->id)->delete();
             Khata::log('deleted', 'cash entry', Khata::day($e->date).": $e->particulars, ".Khata::tk($e->amount), $e);
-            return Khata::ok('Entry deleted.', [], $e->account === 'cash' ? "/cashbook?date=$e->date" : '/parties');
+            return Khata::ok('Entry deleted.', [], $e->account === 'cash' ? "/cashbook?date=$e->date" : ($e->account === 'old' ? '/loans' : '/parties'));
         });
         PaymentController::removeFiles($files);
         return $answer;

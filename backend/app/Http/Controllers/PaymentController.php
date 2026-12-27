@@ -25,7 +25,7 @@ class PaymentController extends Controller
         $more = $q === '' ? [] : [$like, $like, $like];
         $rows = Khata::rows("select x.*, p.name as party, p.type as party_type, c.name as cname from (
                 select e.id as entry_id, e.bill_id, e.date, e.party_id, e.category, e.particulars as text, e.pay_type, coalesce(b.qty, e.qty) as qty, coalesce(b.unit, e.unit) as unit, b.rate, b.amount + coalesce(b.deduction,0) as gross, b.deduction, e.amount as payment, b.amount as billed, e.account, e.note
-                    from entries e left join bills b on b.id = e.bill_id where e.kind='out' and e.party_id is not null and e.date between ? and ?
+                    from entries e left join bills b on b.id = e.bill_id where e.kind='out' and e.account <> 'old' and e.party_id is not null and e.date between ? and ?
                 union all select null, b.id, b.date, b.party_id, b.category, b.description, null, b.qty, b.unit, b.rate, b.amount + coalesce(b.deduction,0), b.deduction, 0, b.amount, 'cash', null
                     from bills b where b.date between ? and ? and not exists (select 1 from entries where bill_id = b.id)) x
             join parties p on p.id = x.party_id join categories c on c.id = x.category where 1=1$find order by x.date desc, coalesce(x.entry_id, 0) desc, x.bill_id desc limit 500", [$from, $to, $from, $to, ...$more]);
