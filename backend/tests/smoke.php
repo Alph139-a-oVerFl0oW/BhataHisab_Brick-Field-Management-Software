@@ -224,5 +224,28 @@ foreach (['payments', 'receipts/due', 'receipts/advance', 'receipts/settle', 'du
 $check('employees cannot change a load', $api('POST', 'production', ['id' => '1', 'date' => $date, 'stage' => 'loaded', 'qty' => '1'])[0], 422);
 $token = $boss;
 
+// ---- unload khata and stock khata
+$token = $boss;
+$before = $api('GET', 'stock')[1]['stock'];
+$api('POST', 'unloads', ['date' => $date, 'new_round' => 'Round 7', 'item_type' => ['No. 1', 'No. 2', 'Picket'], 'item_qty' => ['১৮৫০০', '10000', '']]);
+[, $x] = $api('GET', 'loads', ['stage' => 'unloaded', 'from' => $date, 'to' => $date]);
+$ids = array_column($x['rows'], 'id');
+$check('one unload holds several brick types', [array_column($x['rows'], 'qty', 'brick_type'), $x['totals'][0]['round']], [['No. 1' => 18500, 'No. 2' => 10000], 'Round 7']);
+$check('an unload needs bricks', $api('POST', 'unloads', ['date' => $date, 'item_type' => ['No. 1'], 'item_qty' => ['']])[0], 422);
+$api('POST', 'unloads', ['item_id' => $ids, 'date' => $date, 'item_type' => ['No. 1'], 'item_qty' => ['20000']]);
+$check('correcting it replaces it', $api('GET', 'stock')[1]['stock']['ready'], $before['ready'] + 20000);
+$check('an old copy is not saved over a new one', $api('POST', 'unloads', ['item_id' => $ids, 'date' => $date, 'item_type' => ['No. 1'], 'item_qty' => ['5']])[0], 422);
+$check('stock is corrected with a reason', [$api('POST', 'stock', ['date' => $date, 'reason' => 'Counted', 'brick_type' => 'No. 1', 'minus' => '500'])[0], $api('POST', 'stock', ['date' => $date, 'reason' => 'Bought', 'brick_type' => 'raw', 'plus' => '700'])[0]], [200, 200]);
+[, $x] = $api('GET', 'stock');
+$check('the correction counts', [$x['stock']['ready'], $x['stock']['raw'], count($x['rows']), $x['rows'][0]['by']], [$before['ready'] + 19500, $before['raw'] + 700, 2, 'Boss']);
+$check('a reason and one box are needed', [$api('POST', 'stock', ['date' => $date, 'brick_type' => 'No. 1', 'plus' => '5'])[0], $api('POST', 'stock', ['date' => $date, 'reason' => 'x', 'brick_type' => 'No. 1', 'plus' => '5', 'minus' => '5'])[0]], [422, 422]);
+$api('POST', 'stock/delete', ['id' => $x['rows'][0]['id']]);
+$check('a correction can be removed', $api('GET', 'stock')[1]['stock']['raw'], $before['raw']);
+$new = $api('GET', 'loads', ['stage' => 'unloaded', 'from' => $date, 'to' => $date])[1]['rows'][0]['id'];
+$token = $user('field1');
+$check('employees record an unload, without prices', [$api('POST', 'unloads', ['date' => $date, 'item_type' => ['No. 1'], 'item_qty' => ['10']])[0], $api('GET', 'stock')[1]['rates']], [200, null]);
+$check('but do not correct anything', [$api('POST', 'stock', [])[0], $api('POST', 'unloads/delete', ['item_id' => [$new]])[0], $api('POST', 'unloads', ['item_id' => [$new], 'date' => $date, 'item_type' => ['No. 1'], 'item_qty' => ['1']])[0]], [403, 403, 422]);
+$token = $boss;
+
 echo $failed ? "\n$failed checks failed.\n" : "\nAll checks passed.\n";
 exit($failed ? 1 : 0);

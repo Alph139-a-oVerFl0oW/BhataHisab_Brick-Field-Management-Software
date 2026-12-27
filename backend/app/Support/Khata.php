@@ -206,15 +206,19 @@ class Khata
         $sold = array_column(self::rows('select i.type as t, sum(i.qty) as n from sale_items i join sales s on s.id = i.sale_id where s.date <= ? group by i.type', [$end]), 'n', 't');
         $gone = array_column(self::rows('select i.type as t, sum(i.qty) as n from delivery_items i join deliveries d on d.id = i.delivery_id where d.date <= ? group by i.type', [$end]), 'n', 't');
         $sum = fn (string $s, ?string $t = null) => array_sum(array_column(array_filter($prod, fn ($r) => $r['stage'] === $s && ($t === null || $r['t'] === $t)), 'n'));
-        $names = array_unique([...array_column(array_filter($prod, fn ($r) => in_array($r['stage'], ['unloaded', 'ready_damaged'])), 't'), ...array_map('strval', array_keys($sold)), ...array_map('strval', array_keys($gone))]);
+        // Corrections typed in the stock khata. Raw bricks have no type.
+        $fix = array_column(self::rows("select coalesce(brick_type, '') as t, sum(qty) as n from stock_changes where date <= ? group by coalesce(brick_type, '')", [$end]), 'n', 't');
+        $rawFix = $fix[''] ?? 0;
+        unset($fix['']);
+        $names = array_unique([...array_map('strval', array_keys($fix)), ...array_column(array_filter($prod, fn ($r) => in_array($r['stage'], ['unloaded', 'ready_damaged'])), 't'), ...array_map('strval', array_keys($sold)), ...array_map('strval', array_keys($gone))]);
         sort($names);
-        $types = array_map(function ($t) use ($sum, $sold, $gone) {
+        $types = array_map(function ($t) use ($sum, $sold, $gone, $fix) {
             [$u, $b, $g, $s] = [$sum('unloaded', $t), $sum('ready_damaged', $t), $gone[$t] ?? 0, $sold[$t] ?? 0];
-            return ['type' => $t, 'unloaded' => $u, 'broken' => $b, 'delivered' => $g, 'waiting' => $s - $g, 'ready' => $u - $b - $g];
+            return ['type' => $t, 'unloaded' => $u, 'broken' => $b, 'delivered' => $g, 'waiting' => $s - $g, 'changed' => $fix[$t] ?? 0, 'ready' => $u - $b - $g + ($fix[$t] ?? 0)];
         }, $names);
-        $ready = $sum('unloaded') - $sum('ready_damaged') - array_sum($gone);
+        $ready = $sum('unloaded') - $sum('ready_damaged') - array_sum($gone) + array_sum($fix);
         return [
-            'made' => $sum('made'), 'raw' => $sum('made') - $sum('raw_damaged') - $sum('loaded'), 'kiln' => $sum('loaded') - $sum('unloaded'),
+            'made' => $sum('made'), 'raw' => $sum('made') - $sum('raw_damaged') - $sum('loaded') + $rawFix, 'ruined' => $sum('raw_damaged'), 'loaded' => $sum('loaded'), 'unloaded' => $sum('unloaded'), 'rawChanged' => $rawFix, 'kiln' => $sum('loaded') - $sum('unloaded'),
             'ready' => $ready, 'delivered' => array_sum($gone), 'waiting' => array_sum($sold) - array_sum($gone), 'types' => $types,
         ];
     }
