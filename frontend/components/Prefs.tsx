@@ -2,7 +2,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUi } from './UiProvider';
-import { LANG_COOKIE, THEME_COOKIE } from '@/lib/ui-core';
+import { BAR_COLOR, LANG_COOKIE, THEME_COOKIE } from '@/lib/ui-core';
 
 const keep = (k: string, v: string) => { document.cookie = `${k}=${v}; path=/; max-age=31536000; samesite=lax`; };
 
@@ -14,6 +14,7 @@ export function Prefs() {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
+    document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.setAttribute('content', BAR_COLOR[dark ? 'light' : 'dark']));
     keep(THEME_COOKIE, root.dataset.theme);
   };
   return (
