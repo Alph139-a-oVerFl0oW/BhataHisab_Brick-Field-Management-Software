@@ -4,6 +4,8 @@ import { PARTY_TYPES, type PartyType } from './constants';
 export type Lang = 'en' | 'bn';
 export type Theme = 'light' | 'dark' | '';
 export const LANG_COOKIE = 'bh_lang';
+/** The strip around the page on a phone. It follows the chosen look, not the look of the phone. */
+export const BAR_COLOR = { light: '#003153', dark: '#0a0a0b' };
 export const THEME_COOKIE = 'bh_theme';
 
 const WORDS = bn as Record<string, string>;

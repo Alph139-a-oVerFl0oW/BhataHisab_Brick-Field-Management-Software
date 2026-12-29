@@ -29,13 +29,14 @@ export function Toaster() {
 /** A window over the page. It asks before throwing away what was typed. */
 export function Dialog({ title, sub, wide, route = false, close, children }: { title: string; sub?: string; wide?: boolean; route?: boolean; close: () => void; children: ReactNode }) {
   const { tr } = useUi();
-  const ref = useRef<HTMLDialogElement>(null), typed = useRef(false);
+  const ref = useRef<HTMLDialogElement>(null), head = useRef<HTMLHeadingElement>(null), typed = useRef(false);
   const [ask, setAsk] = useState(false);
-  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal(); return () => d?.close(); }, []);
+  // the title takes the focus, so the close button is not marked and no phone keyboard jumps up
+  useEffect(() => { const d = ref.current; if (d && !d.open) { d.showModal(); head.current?.focus(); } return () => d?.close(); }, []);
   const leave = () => (typed.current ? setAsk(true) : close());
   return (
     <dialog ref={ref} className={wide ? 'win wide-win' : 'win'} aria-label={title} onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); leave(); } }} onInput={() => { typed.current = true; }}>
-      <header className="win-head"><div><h2>{title}</h2>{sub && <p>{sub}</p>}</div><button type="button" className="x" aria-label={tr('Close')} title={tr('Close')} onClick={leave}><X size={20} aria-hidden /></button></header>
+      <header className="win-head"><div><h2 ref={head} tabIndex={-1}>{title}</h2>{sub && <p>{sub}</p>}</div><button type="button" className="x" aria-label={tr('Close')} title={tr('Close')} onClick={leave}><X size={20} aria-hidden /></button></header>
       <div className="win-body"><WindowContext.Provider value={{ close, route }}>{children}</WindowContext.Provider></div>
       {ask && <Ask text={tr('Close without saving? What you typed will be lost.')} yes={tr('Close without saving')} no={tr('Keep writing')} danger onYes={close} onNo={() => setAsk(false)} />}
     </dialog>
